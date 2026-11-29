@@ -299,3 +299,27 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     } catch (e) { }
 });
+
+// ══════════════ Orden del menú del administrador (las demás cuentas conservan el suyo) ══════════════
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        var u = Auth.getUsuario();
+        if (!u || u.rol !== 'admin') return;
+        var dash = document.getElementById('nav-dashboard');
+        var cont = dash && dash.parentNode;
+        if (!cont) return;
+        if (!document.getElementById('nav-libreria')) {
+            var l = document.createElement('a');
+            l.href = 'libreria-admin.html'; l.className = 'nav-link'; l.id = 'nav-libreria';
+            l.innerHTML = '<span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Librería</span>';
+            cont.appendChild(l);
+        }
+        var orden = ['nav-dashboard', 'nav-registro', 'nav-eventos', 'nav-libreria', 'nav-edl', 'nav-notas', 'nav-aula', 'nav-editor'];
+        var reg = document.getElementById('nav-registro');
+        if (reg) { var sp = reg.querySelector('span:last-child'); if (sp) sp.textContent = 'Registro de servicio'; }
+        var resto = Array.prototype.filter.call(cont.querySelectorAll('.nav-link'), function (x) { return orden.indexOf(x.id) < 0; });
+        orden.forEach(function (id) { var el = document.getElementById(id); if (el && el.parentNode === cont) cont.appendChild(el); });
+        resto.forEach(function (el) { cont.appendChild(el); });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    } catch (e) { }
+});
