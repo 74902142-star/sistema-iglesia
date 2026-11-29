@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
+    <link rel="shortcut icon" href="favicon.ico?v=2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Librería | Agua Viva Huancayo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=12">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="theme.css?v=16">
+    <script src="auth.js?v=13"></script>
+    <script src="av-api.js?v=2"></script>
+        <style>
+        .li-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 16px; }
+        .li-form .ancho { grid-column: 1 / -1; }
+        .li-form label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1b335f; }
+        .li-form small { display: block; margin-top: 4px; color: #6b7c99; font-size: 12px; }
+        .li-check { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #1b335f; }
+        .li-check input { width: 20px; height: 20px; }
+        .li-fotos { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+        .li-fotos div { position: relative; }
+        .li-fotos img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; display: block; }
+        .li-fotos button { position: absolute; top: 3px; right: 3px; border: 0; border-radius: 50%; width: 22px; height: 22px; background: rgba(16,29,54,.85); color: #fff; cursor: pointer; line-height: 1; }
+        .li-lista { display: grid; gap: 12px; }
+        .li-fila { display: flex; gap: 14px; align-items: center; border: 1.5px solid #d3e0ef; border-radius: 14px; padding: 12px; background: #fff; flex-wrap: wrap; }
+        .li-fila.oculto { opacity: .55; }
+        .li-fila img, .li-fila .li-sf { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #e3f1fb; flex: none; }
+        .li-dat { flex: 1; min-width: 160px; }
+        .li-dat b { color: #1b335f; display: block; }
+        .li-dat span { font-size: 13px; color: #55688a; }
+        .li-acc { display: flex; gap: 6px; flex-wrap: wrap; }
+        .li-acc .btn { padding: 6px 10px; font-size: 13px; }
+        .li-pie { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+        @media (max-width: 640px) { .li-form { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <button class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="logo.png" alt="Logo" class="sidebar-logo-img" />
+                    <div class="logo-text">
+                        <h2>Agua Viva</h2>
+                        <p>Administración</p>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose">&times;</button>
+            </div>
+            <div class="nav-section-content">
+                <a href="dashboard.html" class="nav-link" id="nav-dashboard"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span><span>Dashboard</span></a>
+                <a href="eventos.html" class="nav-link" id="nav-eventos"><span class="nav-icon"><i data-lucide="calendar-days"></i></span><span>Eventos</span></a>
+                <a href="editor-web.html" class="nav-link" id="nav-editor"><span class="nav-icon"><i data-lucide="layout-template"></i></span><span>Editor de la web</span></a>
+                <a href="libreria-admin.html" class="nav-link active" id="nav-libreria"><span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Librería</span></a>
+                <a href="ingreso.html" class="nav-link" id="nav-registro"><span class="nav-icon"><i data-lucide="clipboard-list"></i></span><span>Registro de servicio</span></a>
+                <a href="edl.html" class="nav-link" id="nav-edl"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>EDL</span></a>
+                <a href="notas.html" class="nav-link" id="nav-notas"><span class="nav-icon"><i data-lucide="clipboard-check"></i></span><span>Registro de Notas</span></a>
+                <a href="aula-admin.html" class="nav-link" id="nav-aula"><span class="nav-icon"><i data-lucide="book-open"></i></span><span>Aula Virtual</span></a>
+            </div>
+            <div class="nav-section-content" style="margin-top: auto;">
+                <a href="#" class="nav-link" id="nav-config"><span class="nav-icon"><i data-lucide="settings"></i></span><span>Configuración</span></a>
+                <a href="#" class="nav-link" onclick="Auth.cerrarSesion(); return false;"><span class="nav-icon"><i data-lucide="log-out"></i></span><span>Cerrar Sesión</span></a>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        
+        <div class="main-content">
+            <div class="header"><div class="header-left"><div class="header-title">Librería</div></div>
+                <div class="header-right"><div class="user-area"><div class="user-info"><div class="user-name" id="userName">Cargando...</div><div class="user-role" id="userRole"></div></div><div class="user-avatar" id="userAvatar">A</div></div></div></div>
+            <div class="container">
+                <div class="section-card" style="padding:24px;margin-bottom:22px">
+                    <h3 style="font-size:18px;font-weight:800;color:var(--brand-blue);margin-bottom:6px">Cómo piden los clientes</h3>
+                    <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Cada producto de la web tendrá el botón "Pedir por WhatsApp" solo cuando guardes un número. El mensaje ya lleva el nombre y el precio.</p>
+                    <div class="li-form">
+                        <div><label>WhatsApp para pedidos (9 dígitos)</label><input class="form-control" id="cfgWhatsapp" inputmode="numeric" maxlength="9" placeholder="Ej.: 9XXXXXXXX"></div>
+                        <div><label>Indicaciones de entrega y pago (opcional)</label><input class="form-control" id="cfgIndicaciones" maxlength="200"><small>Se muestra al final de la Librería.</small></div>
+                    </div>
+                    <div class="li-pie"><button class="btn btn-primary" id="btnConfig">Guardar contacto</button></div>
+                </div>
+                <div class="section-card" style="padding:24px;margin-bottom:22px">
+                    <h3 style="font-size:18px;font-weight:800;color:var(--brand-blue);margin-bottom:14px" id="formTitulo">Agregar producto</h3>
+                    <div class="li-form">
+                        <div><label>Nombre</label><input class="form-control" id="pNombre" maxlength="80"></div>
+                        <div><label>Precio (S/)</label><input class="form-control" id="pPrecio" inputmode="decimal"></div>
+                        <div><label>Categoría</label><input class="form-control" id="pCategoria" list="listaCat" maxlength="40"><datalist id="listaCat"></datalist><small>Ej.: Polos, Libros, Accesorios. Sirve para filtrar en la web.</small></div>
+                        <div><label>Evento o procedencia</label><input class="form-control" id="pOrigen" maxlength="60"><small>Ej.: Reset de Hombres 2025 (opcional).</small></div>
+                        <div class="ancho"><label>Descripción</label><textarea class="form-control" id="pDesc" rows="3" maxlength="400"></textarea></div>
+                        <div class="ancho"><label>Fotos</label><div class="li-fotos" id="pFotos"></div><input type="file" accept="image/*" multiple id="pArchivos"></div>
+                        <div class="li-check"><input type="checkbox" id="pAgotado"><span>Agotado</span></div>
+                        <div class="li-check"><input type="checkbox" id="pVisible" checked><span>Visible en la web</span></div>
+                    </div>
+                    <div class="li-pie"><button class="btn btn-secondary" id="btnCancelar" style="display:none">Cancelar edición</button><button class="btn btn-primary" id="btnGuardar">Guardar producto</button></div>
+                </div>
+                <div class="section-card" style="padding:24px"><h3 style="font-size:18px;font-weight:800;color:var(--brand-blue);margin-bottom:14px">Productos</h3><div class="li-lista" id="lista"><div class="ev-vacio">Cargando…</div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const usuario = Auth.getUsuario();
+        if (!usuario || usuario.rol !== 'admin') { location.replace('dashboard.html'); }
+        document.getElementById('userName').innerText = usuario ? usuario.nombre : '';
+        document.getElementById('userRole').innerText = 'ADMIN';
+        document.getElementById('userAvatar').innerText = ((usuario && usuario.nombre) || 'A').charAt(0).toUpperCase();
+        let productos = [], editando = null, fotos = [];
+        const $ = id => document.getElementById(id);
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function toast(msg, tipo) { const t = document.createElement('div'); t.className = 'toast toast-' + (tipo || 'success'); t.innerText = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 2500); }
+
+        async function cargar() {
+            try {
+                productos = await AV.listar('libreria_productos', 'select=*&order=orden.asc,creado.desc');
+                const cf = await AV.listar('libreria_config', 'select=*'); const m = {}; cf.forEach(c => m[c.clave] = c.valor);
+                $('cfgWhatsapp').value = m.whatsapp || ''; $('cfgIndicaciones').value = m.indicaciones || '';
+            } catch (e) { $('lista').innerHTML = '<div class="ev-vacio">No se pudo cargar. ' + esc(e.message) + '</div>'; return; }
+            dibujar();
+        }
+        async function guardarClave(clave, valor) {
+            const ex = await AV.listar('libreria_config', 'select=clave&clave=eq.' + clave);
+            if (!valor) { if (ex.length) await AV.borrar('libreria_config', 'clave=eq.' + clave); return; }
+            if (ex.length) await AV.actualizar('libreria_config', 'clave=eq.' + clave, { valor }); else await AV.crear('libreria_config', { clave, valor });
+        }
+        $('btnConfig').onclick = async function () {
+            const w = $('cfgWhatsapp').value.replace(/\D/g, '');
+            if (w && w.length !== 9) return toast('El WhatsApp debe tener 9 dígitos.', 'error');
+            try { await guardarClave('whatsapp', w); await guardarClave('indicaciones', $('cfgIndicaciones').value.trim()); toast('Contacto guardado'); } catch (e) { toast(e.message, 'error'); }
+        };
+        function dibujarFotos() { $('pFotos').innerHTML = fotos.map((u, k) => '<div><img src="' + esc(u) + '" alt=""><button type="button" title="Quitar" onclick="quitarFoto(' + k + ')">&times;</button></div>').join(''); }
+        function quitarFoto(k) { fotos.splice(k, 1); dibujarFotos(); }
+        $('pArchivos').onchange = async function () {
+            const fs = Array.from(this.files); if (!fs.length) return;
+            try { for (const f of fs) fotos.push(await AV.subirImagenSitio(f)); dibujarFotos(); } catch (e) { toast(e.message, 'error'); }
+            this.value = '';
+        };
+        function limpiar() {
+            editando = null; fotos = [];
+            ['pNombre', 'pPrecio', 'pCategoria', 'pOrigen', 'pDesc'].forEach(i => $(i).value = '');
+            $('pAgotado').checked = false; $('pVisible').checked = true; dibujarFotos();
+            $('formTitulo').innerText = 'Agregar producto'; $('btnCancelar').style.display = 'none';
+        }
+        $('btnCancelar').onclick = limpiar;
+        $('btnGuardar').onclick = async function () {
+            const nombre = $('pNombre').value.trim(), precio = parseFloat($('pPrecio').value.replace(',', '.'));
+            if (!nombre) return toast('Escribe el nombre del producto.', 'error');
+            if (!(precio >= 0)) return toast('Escribe un precio válido.', 'error');
+            const d = { nombre, precio, categoria: $('pCategoria').value.trim() || null, origen: $('pOrigen').value.trim() || null, descripcion: $('pDesc').value.trim() || null, fotos, agotado: $('pAgotado').checked, visible: $('pVisible').checked };
+            try {
+                if (editando) await AV.actualizar('libreria_productos', 'id=eq.' + editando, d);
+                else { d.orden = productos.length + 1; await AV.crear('libreria_productos', d); }
+                toast('Producto guardado'); limpiar(); cargar();
+            } catch (e) { toast(e.message, 'error'); }
+        };
+        function dibujar() {
+            $('listaCat').innerHTML = [...new Set(productos.map(p => p.categoria).filter(Boolean))].map(c => '<option value="' + esc(c) + '">').join('');
+            $('lista').innerHTML = productos.length ? productos.map(p => {
+                const f = (p.fotos || [])[0];
+                return '<div class="li-fila' + (p.visible ? '' : ' oculto') + '">' + (f ? '<img src="' + esc(f) + '" alt="">' : '<div class="li-sf"></div>') +
+                    '<div class="li-dat"><b>' + esc(p.nombre) + '</b><span>S/ ' + Number(p.precio).toFixed(2) + (p.categoria ? ' · ' + esc(p.categoria) : '') + (p.agotado ? ' · Agotado' : '') + (p.visible ? '' : ' · Oculto') + '</span></div>' +
+                    '<div class="li-acc"><button class="btn btn-secondary" onclick="editar(\'' + p.id + '\')">Editar</button><button class="btn btn-secondary" onclick="alternar(\'' + p.id + '\',\'agotado\')">' + (p.agotado ? 'Hay stock' : 'Agotado') + '</button><button class="btn btn-secondary" onclick="alternar(\'' + p.id + '\',\'visible\')">' + (p.visible ? 'Ocultar' : 'Mostrar') + '</button><button class="btn btn-secondary" onclick="borrar(\'' + p.id + '\')">Eliminar</button></div></div>';
+            }).join('') : '<div class="ev-vacio">Aún no hay productos. Agrega el primero con el formulario de arriba.</div>';
+        }
+        function editar(id) {
+            const p = productos.find(x => x.id === id); if (!p) return;
+            editando = id; fotos = (p.fotos || []).slice();
+            $('pNombre').value = p.nombre; $('pPrecio').value = p.precio; $('pCategoria').value = p.categoria || ''; $('pOrigen').value = p.origen || ''; $('pDesc').value = p.descripcion || '';
+            $('pAgotado').checked = p.agotado; $('pVisible').checked = p.visible; dibujarFotos();
+            $('formTitulo').innerText = 'Editar producto'; $('btnCancelar').style.display = ''; window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        async function alternar(id, campo) { const p = productos.find(x => x.id === id); try { await AV.actualizar('libreria_productos', 'id=eq.' + id, { [campo]: !p[campo] }); p[campo] = !p[campo]; dibujar(); } catch (e) { toast(e.message, 'error'); } }
+        async function borrar(id) {
+            if (!confirm('¿Eliminar este producto? No se puede deshacer.')) return;
+            try { await AV.borrar('libreria_productos', 'id=eq.' + id); productos = productos.filter(x => x.id !== id); dibujar(); toast('Eliminado'); } catch (e) { toast(e.message, 'error'); }
+        }
+        (function () {
+            const sb = $('sidebar'), ov = $('sidebarOverlay'), tg = $('sidebarMobileToggle'), cl = $('sidebarClose');
+            if (tg) tg.addEventListener('click', () => { sb.classList.add('active'); ov.classList.add('active'); });
+            if (cl) cl.addEventListener('click', () => { sb.classList.remove('active'); ov.classList.remove('active'); });
+            if (ov) ov.addEventListener('click', () => { sb.classList.remove('active'); ov.classList.remove('active'); });
+        })();
+        document.addEventListener('DOMContentLoaded', function () { if (typeof lucide !== 'undefined') lucide.createIcons(); cargar(); });
+    </script>
+</body>
+
+</html>

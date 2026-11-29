@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
+    <link rel="shortcut icon" href="favicon.ico?v=2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Eventos | Agua Viva Huancayo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=12">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="theme.css?v=16">
+    <script src="auth.js?v=13"></script>
+    <script src="av-api.js?v=1"></script>
+    <style>
+        .ev-tabla td, .ev-tabla th { white-space: nowrap; }
+        .ev-estado { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .ev-estado.abierto { background: #d9f5ea; color: #0c6b4a; }
+        .ev-estado.cerrado { background: #e8edf5; color: #55688a; }
+        .ev-acciones { display: flex; gap: 8px; }
+        .ev-vacio { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+        .ev-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+        .ev-form-grid .ancho { grid-column: 1 / -1; }
+        .ev-form-grid label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1b335f; }
+        .ev-form-grid small { display: block; margin-top: 4px; color: #6b7c99; font-size: 12px; }
+        .ev-check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #d3e0ef; border-radius: 12px; background: #f5f9fd; font-weight: 700; color: #1b335f; }
+        .ev-check input { width: 20px; height: 20px; }
+        .ev-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px; }
+        @media (max-width: 640px) { .ev-form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <button class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="logo.png" alt="Logo" class="sidebar-logo-img" />
+                    <div class="logo-text">
+                        <h2>Agua Viva</h2>
+                        <p>Administración</p>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose">&times;</button>
+            </div>
+            <div class="nav-section-content">
+                <a href="dashboard.html" class="nav-link" id="nav-dashboard"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span><span>Dashboard</span></a>
+                <a href="eventos.html" class="nav-link active" id="nav-eventos"><span class="nav-icon"><i data-lucide="calendar-days"></i></span><span>Eventos</span></a>
+                <a href="ingreso.html" class="nav-link" id="nav-registro"><span class="nav-icon"><i data-lucide="clipboard-list"></i></span><span>Registro de servicio</span></a>
+                <a href="edl.html" class="nav-link" id="nav-edl"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>EDL</span></a>
+                <a href="notas.html" class="nav-link" id="nav-notas"><span class="nav-icon"><i data-lucide="clipboard-check"></i></span><span>Registro de Notas</span></a>
+                <a href="aula-admin.html" class="nav-link" id="nav-aula"><span class="nav-icon"><i data-lucide="book-open"></i></span><span>Aula Virtual</span></a>
+            </div>
+            <div class="nav-section-content" style="margin-top: auto;">
+                <a href="#" class="nav-link" id="nav-config"><span class="nav-icon"><i data-lucide="settings"></i></span><span>Configuración</span></a>
+                <a href="#" class="nav-link" onclick="Auth.cerrarSesion(); return false;"><span class="nav-icon"><i data-lucide="log-out"></i></span><span>Cerrar Sesión</span></a>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <div class="main-content">
+            <div class="header">
+                <div class="header-left">
+                    <div class="header-title">Eventos</div>
+                </div>
+                <div class="header-right">
+                    <div class="user-area">
+                        <div class="user-info">
+                            <div class="user-name" id="userName">Cargando...</div>
+                            <div class="user-role" id="userRole"></div>
+                        </div>
+                        <div class="user-avatar" id="userAvatar">A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px; flex-wrap:wrap;">
+                    <div>
+                        <h3 style="font-size:18px; font-weight:800; color:var(--brand-blue); margin-bottom:6px;">Resets, campamentos y otros eventos</h3>
+                        <p style="font-size:14px; color:var(--text-muted);">Crea un evento y abre las inscripciones cuando quieras. Lo que esté abierto aparece en la pestaña Eventos de la web.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="abrirForm()"><i data-lucide="plus" style="width:16px;height:16px;"></i> Nuevo evento</button>
+                </div>
+
+                <div class="section-card" style="padding:0;">
+                    <div class="table-container">
+                        <table class="data-table ev-tabla">
+                            <thead>
+                                <tr>
+                                    <th>Evento</th><th>Tipo</th><th>Para</th><th>Fecha</th><th>Inscripciones hasta</th>
+                                    <th>Costo</th><th>Cupos</th><th>Edades</th><th>Estado</th><th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="evCuerpo"><tr><td colspan="10" class="ev-vacio">Cargando…</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalInscritos" class="modal">
+        <div class="modal-content" style="max-width:980px; width:96vw;">
+            <div class="modal-header">
+                <h3 id="inTitulo">Inscritos</h3>
+                <button class="modal-close" onclick="document.getElementById('modalInscritos').style.display='none'" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body" id="inCuerpo" style="max-height:75vh; overflow:auto;"></div>
+        </div>
+    </div>
+
+    <div id="modalEvento" class="modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3 id="evTitulo">Nuevo evento</h3>
+                <button class="modal-close" onclick="cerrarForm()">&times;</button>
+            </div>
+            <form id="evForm" class="modal-body" novalidate>
+                <div class="ev-form-grid">
+                    <div class="ancho"><label for="evNombre">Nombre del evento *</label>
+                        <input id="evNombre" class="form-control" required placeholder="Ej: Reset Mujeres Diciembre"></div>
+                    <div><label for="evTipo">Tipo *</label>
+                        <select id="evTipo" class="form-control">
+                            <option value="reset">Reset</option>
+                            <option value="camp_next">Camp NEXT</option>
+                            <option value="otro">Otro</option>
+                        </select></div>
+                    <div><label for="evPublico">Dirigido a *</label>
+                        <select id="evPublico" class="form-control">
+                            <option value="mujeres">Mujeres</option>
+                            <option value="hombres">Hombres</option>
+                            <option value="mixto">Mixto</option>
+                            <option value="jovenes">Jóvenes</option>
+                            <option value="generaciones">Generaciones</option>
+                            <option value="todos">Todos</option>
+                        </select></div>
+                    <div><label for="evInicio">Fecha de inicio</label><input id="evInicio" type="date" class="form-control"></div>
+                    <div><label for="evFin">Fecha de fin</label><input id="evFin" type="date" class="form-control"></div>
+                    <div class="ancho"><label for="evLugar">Lugar</label><input id="evLugar" class="form-control" placeholder="Ej: Campamento Huaytapallana"></div>
+                    <div><label for="evDesde">Inscripciones desde</label><input id="evDesde" type="date" class="form-control"></div>
+                    <div><label for="evHasta">Inscripciones hasta</label><input id="evHasta" type="date" class="form-control"></div>
+                    <div><label for="evCosto">Costo (S/) *</label><input id="evCosto" type="number" min="0" step="0.01" class="form-control" placeholder="200"></div>
+                    <div><label for="evCupos">Límite de cupos</label><input id="evCupos" type="number" min="1" step="1" class="form-control" placeholder="Sin límite">
+                        <small>Déjalo vacío si no hay límite.</small></div>
+                    <div><label for="evEdadMin">Edad mínima</label><input id="evEdadMin" type="number" min="0" max="120" class="form-control" placeholder="Sin mínimo"></div>
+                    <div><label for="evEdadMax">Edad máxima</label><input id="evEdadMax" type="number" min="0" max="120" class="form-control" placeholder="Sin máximo"></div>
+                    <div class="ancho"><label for="evDesc">Descripción</label><textarea id="evDesc" class="form-control" rows="3" placeholder="Qué incluye, qué llevar, etc."></textarea></div>
+                    <div class="ancho"><label class="ev-check" for="evAbierto"><input id="evAbierto" type="checkbox"> Inscripciones abiertas (se muestra en la web)</label></div>
+                </div>
+                <p id="evError" style="color:#b3261e; font-weight:600; margin-top:14px; display:none;"></p>
+            </form>
+            <div class="ev-pie">
+                <button class="btn btn-secondary" onclick="cerrarForm()">Cancelar</button>
+                <button class="btn btn-primary" id="evGuardar" onclick="guardarEvento()">Guardar evento</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const usuario = Auth.getUsuario();
+        if (!usuario || usuario.rol !== 'admin') { location.replace('dashboard.html'); }
+        document.getElementById('userName').innerText = usuario ? usuario.nombre : '';
+        document.getElementById('userRole').innerText = 'ADMIN';
+        document.getElementById('userAvatar').innerText = ((usuario && usuario.nombre) || 'A').charAt(0).toUpperCase();
+
+        const PUBLICO = { hombres: 'Hombres', mujeres: 'Mujeres', mixto: 'Mixto', jovenes: 'Jóvenes', generaciones: 'Generaciones', todos: 'Todos' };
+        const TIPO = { reset: 'Reset', camp_next: 'Camp NEXT', otro: 'Otro' };
+        let eventos = [];
+        let editandoId = null;
+
+        function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function toast(msg, tipo) {
+            const t = document.createElement('div');
+            t.className = 'toast toast-' + (tipo || 'success'); t.innerText = msg; document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 3000);
+        }
+        function fechaCorta(f) {
+            if (!f) return '—';
+            const p = String(f).split('-'); return p[2] + '/' + p[1] + '/' + p[0];
+        }
+        function rangoFechas(e) {
+            if (!e.fecha_inicio) return '—';
+            return e.fecha_fin && e.fecha_fin !== e.fecha_inicio ? fechaCorta(e.fecha_inicio) + ' al ' + fechaCorta(e.fecha_fin) : fechaCorta(e.fecha_inicio);
+        }
+        function edades(e) {
+            if (e.edad_min == null && e.edad_max == null) return 'Todas';
+            if (e.edad_min != null && e.edad_max != null) return e.edad_min + ' a ' + e.edad_max;
+            return e.edad_min != null ? 'Desde ' + e.edad_min : 'Hasta ' + e.edad_max;
+        }
+
+        async function cargar() {
+            const cuerpo = document.getElementById('evCuerpo');
+            try {
+                eventos = await AV.listar('eventos', 'select=*&order=fecha_inicio.desc.nullslast,creado.desc');
+            } catch (e) {
+                cuerpo.innerHTML = '<tr><td colspan="10" class="ev-vacio">No se pudo cargar. ' + esc(e.message) + '</td></tr>';
+                return;
+            }
+            if (!eventos.length) {
+                cuerpo.innerHTML = '<tr><td colspan="10" class="ev-vacio">Aún no hay eventos. Crea el primero con "Nuevo evento".</td></tr>';
+                return;
+            }
+            cuerpo.innerHTML = eventos.map(function (e) {
+                return '<tr>' +
+                    '<td><b>' + esc(e.nombre) + '</b></td>' +
+                    '<td>' + esc(TIPO[e.tipo] || e.tipo) + '</td>' +
+                    '<td>' + esc(PUBLICO[e.publico] || e.publico) + '</td>' +
+                    '<td>' + esc(rangoFechas(e)) + '</td>' +
+                    '<td>' + esc(fechaCorta(e.inscripciones_hasta)) + '</td>' +
+                    '<td>S/ ' + Number(e.costo || 0).toFixed(2) + '</td>' +
+                    '<td>' + (e.cupos == null ? 'Sin límite' : e.cupos) + '</td>' +
+                    '<td>' + esc(edades(e)) + '</td>' +
+                    '<td><span class="ev-estado ' + (e.abierto ? 'abierto' : 'cerrado') + '">' + (e.abierto ? 'Abierto' : 'Cerrado') + '</span></td>' +
+                    '<td><div class="ev-acciones">' +
+                    '<button class="btn btn-secondary" onclick="alternarAbierto(\'' + e.id + '\')">' + (e.abierto ? 'Cerrar' : 'Abrir') + '</button>' +
+                    '<button class="btn btn-primary" onclick="verInscritos(\'' + e.id + '\')">Inscritos</button>' +
+                    '<button class="btn btn-secondary" onclick="abrirForm(\'' + e.id + '\')">Editar</button>' +
+                    '</div></td></tr>';
+            }).join('');
+        }
+
+        // ───────── Inscritos, comprobantes y estados ─────────
+        const ES_PRINCIPAL = ((usuario && usuario.email) || '').toLowerCase() === 'jhonfernandezcondor@gmail.com';
+        const ESTADOS = { pendiente: 'Pendiente', por_validar: 'Por validar', con_abonos: 'Con abonos', cancelado: 'Cancelado (pagó todo)', becado: 'Becado', deuda: 'Deuda', rechazado: 'Rechazado' };
+        const FORMA = { yape: 'Yape', plin: 'Plin', transferencia: 'Transferencia', efectivo: 'Efectivo', pagar_despues: 'Pagar después' };
+        let evActual = null, inscritos = [];
+        const sol = n => 'S/ ' + Number(n || 0).toFixed(2);
+
+        async function verInscritos(id) {
+            evActual = eventos.find(function (x) { return x.id === id; });
+            document.getElementById('inTitulo').innerText = 'Inscritos · ' + evActual.nombre;
+            document.getElementById('modalInscritos').style.display = 'flex';
+            await recargarInscritos();
+        }
+        async function recargarInscritos() {
+            const c = document.getElementById('inCuerpo');
+            try {
+                inscritos = await AV.listar('inscripciones_evento', 'select=*,pagos_evento(*)&evento_id=eq.' + evActual.id + '&order=creado.desc');
+            } catch (e) { c.innerHTML = '<p class="ev-vacio">No se pudo cargar. ' + esc(e.message) + '</p>'; return; }
+            if (!inscritos.length) { c.innerHTML = '<p class="ev-vacio">Todavía no hay inscritos en este evento.</p>'; return; }
+            const ocupados = inscritos.filter(function (i) { return i.estado !== 'rechazado'; }).length;
+            c.innerHTML = '<p style="margin-bottom:14px;color:#55688a;font-size:14px;"><b>' + ocupados + '</b> inscritos' + (evActual.cupos ? ' de ' + evActual.cupos + ' cupos' : '') + (ES_PRINCIPAL ? '' : ' · Solo el administrador principal puede aprobar pagos y cambiar estados.') + '</p>' + inscritos.map(tarjetaInscrito).join('');
+        }
+        function resumen(i) {
+            const pagos = i.pagos_evento || [];
+            const apr = pagos.filter(p => p.estado === 'aprobado').reduce((s, p) => s + Number(p.monto), 0);
+            const rev = pagos.filter(p => p.estado === 'por_revisar').reduce((s, p) => s + Number(p.monto), 0);
+            const saldo = Math.max(Number(evActual.costo) - Number(i.monto_beca || 0) - apr, 0);
+            return { pagos, apr, rev, saldo };
+        }
+        function tarjetaInscrito(i) {
+            const r = resumen(i);
+            const dis = ES_PRINCIPAL ? '' : ' disabled';
+            const filas = r.pagos.sort((a, b) => a.creado < b.creado ? -1 : 1).map(function (p) {
+                return '<tr><td>' + esc(String(p.creado).slice(0, 10).split('-').reverse().join('/')) + '</td><td>' + sol(p.monto) + '</td><td>' + esc(FORMA[p.metodo] || p.metodo) + '</td>' +
+                    '<td>' + (p.estado === 'por_revisar' ? 'Por revisar' : p.estado === 'aprobado' ? 'Aprobado' : 'Rechazado') + '</td><td><div class="ev-acciones">' +
+                    (p.captura_path ? '<button class="btn btn-secondary" onclick="verComprobante(\'' + esc(p.captura_path) + '\')">Ver imagen</button>' : '') +
+                    (ES_PRINCIPAL && p.estado !== 'aprobado' ? '<button class="btn btn-primary" onclick="decidirPago(\'' + p.id + '\',\'' + i.id + '\',\'aprobado\')">Aprobar</button>' : '') +
+                    (ES_PRINCIPAL && p.estado !== 'rechazado' ? '<button class="btn btn-secondary" onclick="decidirPago(\'' + p.id + '\',\'' + i.id + '\',\'rechazado\')">Rechazar</button>' : '') +
+                    '</div></td></tr>';
+            }).join('');
+            return '<div class="section-card" style="padding:16px;margin-bottom:14px;">' +
+                '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div><b style="font-size:16px;">' + esc(i.nombres) + '</b><br><span style="font-size:13.5px;color:#55688a;">' +
+                esc(i.doc_tipo) + ' ' + esc(i.doc_numero) + ' · ' + esc(i.sexo) + ', ' + esc(i.edad) + ' años · Cel. ' + esc(i.celular) + ' · ' + esc(i.correo) + '<br>Líder: ' + esc(i.lider) + ' · ' + esc(i.estado_civil) + ' · Eligió: ' + esc(FORMA[i.forma_pago] || i.forma_pago) + '</span></div>' +
+                '<div style="text-align:right;font-size:14px;">Costo ' + sol(evActual.costo) + '<br>Aprobado <b>' + sol(r.apr) + '</b> · por revisar ' + sol(r.rev) + '<br>Saldo <b>' + sol(r.saldo) + '</b></div></div>' +
+                (filas ? '<div class="table-container" style="margin-top:10px;"><table class="data-table ev-tabla"><thead><tr><th>Fecha</th><th>Monto</th><th>Medio</th><th>Estado</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>' : '<p style="margin-top:10px;font-size:14px;color:#55688a;">Aún no subió pagos.</p>') +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px;align-items:end;">' +
+                '<div><label style="font-size:12px;font-weight:700;">Estado</label><select class="form-control" id="es-' + i.id + '"' + dis + '>' + Object.keys(ESTADOS).map(k => '<option value="' + k + '"' + (i.estado === k ? ' selected' : '') + '>' + ESTADOS[k] + '</option>').join('') + '</select></div>' +
+                '<div><label style="font-size:12px;font-weight:700;">Monto becado (S/)</label><input class="form-control" type="number" min="0" step="0.01" id="be-' + i.id + '" value="' + Number(i.monto_beca || 0) + '"' + dis + '></div>' +
+                '<div style="grid-column:1/-1;"><label style="font-size:12px;font-weight:700;">Observaciones</label><input class="form-control" id="ob-' + i.id + '" value="' + esc(i.observaciones || '') + '" placeholder="Notas internas"></div>' +
+                '<button class="btn btn-primary" onclick="guardarInscrito(\'' + i.id + '\')">Guardar</button></div></div>';
+        }
+        async function verComprobante(ruta) {
+            const w = window.open('', '_blank');
+            try { const u = await AV.urlComprobante(ruta); if (w) w.location = u; else location.href = u; }
+            catch (e) { if (w) w.close(); toast('No se pudo abrir la imagen', 'error'); }
+        }
+        async function decidirPago(pagoId, inscId, estado) {
+            if (!ES_PRINCIPAL) return;
+            try {
+                await AV.actualizar('pagos_evento', 'id=eq.' + pagoId, { estado: estado, revisado: new Date().toISOString() });
+                const i = (await AV.listar('inscripciones_evento', 'select=*,pagos_evento(*)&id=eq.' + inscId))[0];
+                const apr = i.pagos_evento.filter(p => p.estado === 'aprobado').reduce((s, p) => s + Number(p.monto), 0);
+                let nuevo = i.estado;
+                if (i.estado !== 'becado') {
+                    if (apr >= Number(evActual.costo) - Number(i.monto_beca || 0) - 0.001 && apr > 0) nuevo = 'cancelado';
+                    else if (apr > 0) nuevo = 'con_abonos';
+                    else if (estado === 'rechazado' && !i.pagos_evento.some(p => p.estado === 'por_revisar')) nuevo = 'pendiente';
+                }
+                if (nuevo !== i.estado) await AV.actualizar('inscripciones_evento', 'id=eq.' + inscId, { estado: nuevo });
+                toast(estado === 'aprobado' ? 'Pago aprobado' : 'Pago rechazado');
+                await recargarInscritos();
+            } catch (e) { toast(e.message, 'error'); }
+        }
+        async function guardarInscrito(id) {
+            const cambios = { observaciones: document.getElementById('ob-' + id).value.trim() || null };
+            if (ES_PRINCIPAL) {
+                const beca = Number(document.getElementById('be-' + id).value || 0);
+                if (beca < 0 || beca > Number(evActual.costo)) { toast('La beca no puede superar el costo del evento', 'error'); return; }
+                cambios.estado = document.getElementById('es-' + id).value;
+                cambios.monto_beca = (cambios.estado === 'becado' && beca === 0) ? Number(evActual.costo) : beca;
+            }
+            try { await AV.actualizar('inscripciones_evento', 'id=eq.' + id, cambios); toast('Guardado'); await recargarInscritos(); }
+            catch (e) { toast(e.message, 'error'); }
+        }
+
+        function valor(id) { return document.getElementById(id).value; }
+        function num(id) { const v = valor(id).trim(); return v === '' ? null : Number(v); }
+        function fecha(id) { const v = valor(id); return v ? v : null; }
+
+        function abrirForm(id) {
+            editandoId = id || null;
+            const e = id ? eventos.find(function (x) { return x.id === id; }) : null;
+            document.getElementById('evTitulo').textContent = e ? 'Editar evento' : 'Nuevo evento';
+            document.getElementById('evNombre').value = e ? e.nombre : '';
+            document.getElementById('evTipo').value = e ? e.tipo : 'reset';
+            document.getElementById('evPublico').value = e ? e.publico : 'mujeres';
+            document.getElementById('evInicio').value = e && e.fecha_inicio ? e.fecha_inicio : '';
+            document.getElementById('evFin').value = e && e.fecha_fin ? e.fecha_fin : '';
+            document.getElementById('evLugar').value = e && e.lugar ? e.lugar : '';
+            document.getElementById('evDesde').value = e && e.inscripciones_desde ? e.inscripciones_desde : '';
+            document.getElementById('evHasta').value = e && e.inscripciones_hasta ? e.inscripciones_hasta : '';
+            document.getElementById('evCosto').value = e ? e.costo : '';
+            document.getElementById('evCupos').value = e && e.cupos != null ? e.cupos : '';
+            document.getElementById('evEdadMin').value = e && e.edad_min != null ? e.edad_min : '';
+            document.getElementById('evEdadMax').value = e && e.edad_max != null ? e.edad_max : '';
+            document.getElementById('evDesc').value = e && e.descripcion ? e.descripcion : '';
+            document.getElementById('evAbierto').checked = e ? !!e.abierto : false;
+            document.getElementById('evError').style.display = 'none';
+            document.getElementById('modalEvento').style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function cerrarForm() { document.getElementById('modalEvento').style.display = 'none'; }
+
+        function mostrarError(msg) {
+            const p = document.getElementById('evError'); p.textContent = msg; p.style.display = 'block';
+        }
+
+        async function guardarEvento() {
+            const nombre = valor('evNombre').trim();
+            const costo = num('evCosto');
+            const edadMin = num('evEdadMin'), edadMax = num('evEdadMax');
+            const ini = fecha('evInicio'), fin = fecha('evFin'), desde = fecha('evDesde'), hasta = fecha('evHasta');
+            if (!nombre) return mostrarError('Escribe el nombre del evento.');
+            if (costo === null || isNaN(costo) || costo < 0) return mostrarError('Escribe el costo (puede ser 0).');
+            if (edadMin !== null && edadMax !== null && edadMin > edadMax) return mostrarError('La edad mínima no puede ser mayor que la máxima.');
+            if (ini && fin && fin < ini) return mostrarError('La fecha de fin no puede ser anterior a la de inicio.');
+            if (desde && hasta && hasta < desde) return mostrarError('"Inscripciones hasta" no puede ser anterior a "desde".');
+            const fila = {
+                nombre: nombre, tipo: valor('evTipo'), publico: valor('evPublico'),
+                fecha_inicio: ini, fecha_fin: fin, lugar: valor('evLugar').trim() || null,
+                inscripciones_desde: desde, inscripciones_hasta: hasta,
+                costo: costo, cupos: num('evCupos'), edad_min: edadMin, edad_max: edadMax,
+                descripcion: valor('evDesc').trim() || null, abierto: document.getElementById('evAbierto').checked
+            };
+            const btn = document.getElementById('evGuardar');
+            btn.disabled = true;
+            try {
+                if (editandoId) await AV.actualizar('eventos', 'id=eq.' + editandoId, fila);
+                else await AV.crear('eventos', fila);
+                cerrarForm();
+                toast(editandoId ? 'Evento actualizado' : 'Evento creado');
+                await cargar();
+            } catch (e) {
+                mostrarError('No se pudo guardar: ' + e.message);
+            } finally { btn.disabled = false; }
+        }
+
+        async function alternarAbierto(id) {
+            const e = eventos.find(function (x) { return x.id === id; });
+            if (!e) return;
+            try {
+                await AV.actualizar('eventos', 'id=eq.' + id, { abierto: !e.abierto });
+                toast(!e.abierto ? 'Inscripciones abiertas' : 'Inscripciones cerradas');
+                await cargar();
+            } catch (err) { toast('No se pudo cambiar: ' + err.message, 'error'); }
+        }
+
+        // Menú móvil
+        (function () {
+            const sb = document.getElementById('sidebar'), ov = document.getElementById('sidebarOverlay');
+            const tg = document.getElementById('sidebarMobileToggle'), cl = document.getElementById('sidebarClose');
+            if (tg) tg.addEventListener('click', function () { sb.classList.add('active'); ov.classList.add('active'); });
+            if (cl) cl.addEventListener('click', function () { sb.classList.remove('active'); ov.classList.remove('active'); });
+            if (ov) ov.addEventListener('click', function () { sb.classList.remove('active'); ov.classList.remove('active'); });
+        })();
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        cargar();
+    </script>
+</body>
+
+</html>

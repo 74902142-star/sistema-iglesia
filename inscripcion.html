@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscripción – Agua Viva Huancayo</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --lago:#1b335f; --lago-2:#26488a; --agua:#4fc3f0; --agua-d:#2a4f8f; --verde:#46d1ab; --espuma:#e3f1fb; --papel:#f5f9fd; --tinta:#101d36; --linea:#d3e0ef; --error:#b3261e; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family:'Source Sans 3',system-ui,sans-serif; background:var(--papel); color:var(--tinta); line-height:1.5; }
+        header { background:var(--lago); color:#fff; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        header a { color:#fff; text-decoration:none; font-weight:700; }
+        header .volver { font-size:14px; font-weight:600; opacity:.85; }
+        main { max-width:620px; margin:0 auto; padding:28px 16px 60px; }
+        h1 { font-size:28px; line-height:1.15; margin:0 0 6px; color:var(--lago); letter-spacing:-.01em; }
+        .meta { color:#55688a; font-size:15px; margin:0 0 22px; }
+        .meta b { color:var(--tinta); }
+        .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:16px; padding:22px; }
+        .pasos { display:flex; gap:6px; margin:0 0 18px; }
+        .pasos i { flex:1; height:4px; border-radius:4px; background:var(--linea); }
+        .pasos i.on { background:var(--agua-d); }
+        h2 { font-size:19px; margin:0 0 4px; color:var(--lago); }
+        .ayuda { font-size:14px; color:#55688a; margin:0 0 16px; }
+        label { display:block; font-size:14px; font-weight:600; margin:14px 0 5px; }
+        input, select { width:100%; padding:12px 13px; font:inherit; font-size:16px; color:var(--tinta); background:#fff; border:1.5px solid var(--linea); border-radius:10px; outline:none; }
+        input:focus, select:focus { border-color:var(--agua-d); box-shadow:0 0 0 4px rgba(79,195,240,.22); }
+        .fila { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        @media (max-width:520px) { .fila { grid-template-columns:1fr; } }
+        button { font:inherit; cursor:pointer; }
+        .btn { width:100%; margin-top:20px; padding:14px; border:0; border-radius:12px; background:var(--agua-d); color:#fff; font-weight:700; font-size:16px; }
+        .btn:hover { background:var(--lago-2); }
+        .btn:disabled { opacity:.55; cursor:default; }
+        .btn.sec { background:transparent; color:var(--agua-d); border:1.5px solid var(--linea); margin-top:10px; }
+        .enlace { background:none; border:0; color:var(--agua-d); font-weight:600; padding:10px 0 0; text-decoration:underline; font-size:14px; }
+        .nombre { font-size:24px; font-weight:800; color:var(--lago); margin:8px 0 18px; }
+        .caja { background:var(--espuma); border:1px solid var(--linea); border-radius:12px; padding:12px 14px; font-size:14.5px; margin:14px 0 0; }
+        .caja.aviso { background:#fff6e0; border-color:#f0d89a; }
+        .error { color:var(--error); font-size:14.5px; font-weight:600; margin:12px 0 0; min-height:0; }
+        .opciones { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .opcion { display:flex; align-items:center; gap:8px; margin:0; padding:11px 12px; border:1.5px solid var(--linea); border-radius:10px; font-weight:600; cursor:pointer; }
+        .opcion input { width:auto; margin:0; }
+        .opcion:has(input:checked) { border-color:var(--agua-d); background:var(--espuma); }
+        .check { display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:14px; margin-top:16px; }
+        .check input { width:auto; margin-top:4px; }
+        .lista { list-style:none; padding:0; margin:12px 0 0; }
+        .lista li { padding:12px 0; border-top:1px solid var(--linea); font-size:15px; }
+        .ok { text-align:center; padding:10px 0; }
+        .ok svg { width:54px; height:54px; color:var(--verde); }
+        .pie { margin-top:34px; text-align:center; font-size:13px; color:#55688a; }
+        [hidden] { display:none !important; }
+    </style>
+</head>
+<body>
+<header>
+    <a href="index.html#eventos">Agua Viva Huancayo</a>
+    <a class="volver" href="index.html#eventos">Volver a eventos</a>
+</header>
+<main>
+    <h1 id="titulo">Inscripción</h1>
+    <p class="meta" id="meta"></p>
+    <div class="tarjeta" id="app"><p class="ayuda">Cargando evento…</p></div>
+    <p class="pie">© 2026 John Smith · Todos los derechos reservados</p>
+</main>
+
+<script src="av-api.js?v=1"></script>
+<script>
+(function () {
+    'use strict';
+    var app = document.getElementById('app');
+    var ev = null, S = {};   // S = estado de la inscripción en curso
+    var params = new URLSearchParams(location.search);
+    var etiquetaPublico = { hombres: 'Solo hombres', mujeres: 'Solo mujeres', mixto: 'Mixto', jovenes: 'Jóvenes', generaciones: 'Generaciones', todos: 'Todos' };
+
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function fecha(f) { if (!f) return ''; var p = f.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+    function soles(n) { return 'S/ ' + Number(n || 0).toFixed(2); }
+    function edadDe(f) { var n = new Date(f), h = new Date(); var e = h.getFullYear() - n.getFullYear(); var m = h.getMonth() - n.getMonth(); if (m < 0 || (m === 0 && h.getDate() < n.getDate())) e--; return e; }
+    function msg(e) { return (e && e.message) ? e.message.replace(/^.*?:\s*(?=[A-ZÁÉÍÓÚ])/, '') : 'Ocurrió un error. Inténtalo de nuevo.'; }
+    function pasos(n) { var h = '<div class="pasos">'; for (var i = 1; i <= 5; i++) h += '<i class="' + (i <= n ? 'on' : '') + '"></i>'; return h + '</div>'; }
+    function error(t) { var e = document.getElementById('err'); if (e) e.textContent = t || ''; }
+    function ocupado(btn, si, texto) { btn.disabled = si; if (texto) btn.textContent = texto; }
+
+    // ───────── Paso 1: documento ─────────
+    function pasoDocumento() {
+        app.innerHTML = pasos(1) + '<h2>¿Cuál es tu documento?</h2><p class="ayuda">Si ya te inscribiste antes en Agua Viva, completaremos tus datos por ti.</p>' +
+            '<label for="tipo">Tipo de documento</label><select id="tipo"><option>DNI</option><option>Carné de extranjería</option><option>Pasaporte</option><option>Otro documento</option></select>' +
+            '<label for="doc">Número de documento</label><input id="doc" inputmode="text" autocomplete="off" maxlength="20" value="' + esc(S.doc || '') + '">' +
+            '<p class="error" id="err"></p><button class="btn" id="seguir">Continuar</button>' +
+            '<button class="enlace" id="abonar" type="button">Ya me inscribí y quiero agregar un pago</button>' +
+            '<div class="caja">Tus datos son privados: solo los ve el equipo administrador de Agua Viva y se usan únicamente para esta inscripción.</div>';
+        document.getElementById('seguir').onclick = buscar;
+        document.getElementById('doc').onkeydown = function (e) { if (e.key === 'Enter') buscar(); };
+        document.getElementById('abonar').onclick = pasoAcceso;
+    }
+    async function buscar() {
+        var btn = document.getElementById('seguir');
+        S.tipo = document.getElementById('tipo').value;
+        S.doc = document.getElementById('doc').value.replace(/\s/g, '');
+        if (S.doc.length < 6) { error('Escribe un número de documento válido.'); return; }
+        error(''); ocupado(btn, true, 'Buscando…');
+        try {
+            var r = await AV.rpc('buscar_persona', { p_doc: S.doc }, true);
+            S.previo = null;
+            if (r && r.encontrado) { S.hallado = r; pasoEresTu(); } else { S.hallado = null; pasoDatos(); }
+        } catch (e) { ocupado(btn, false, 'Continuar'); error(msg(e)); }
+    }
+
+    // ───────── Paso 2: ¿eres tú? ─────────
+    function pasoEresTu() {
+        app.innerHTML = pasos(2) + '<h2>¿Eres tú?</h2><p class="ayuda">Encontramos este nombre con el documento ' + esc(S.doc) + '.</p>' +
+            '<div class="nombre">' + esc(S.hallado.nombre) + '</div>' +
+            '<button class="btn" id="si">Sí, soy yo</button><button class="btn sec" id="no">No, usar otro documento</button>';
+        document.getElementById('si').onclick = pasoContacto;
+        document.getElementById('no').onclick = function () { S.doc = ''; pasoDocumento(); };
+    }
+
+    // ───────── Paso 3: confirmar contacto ─────────
+    function pasoContacto() {
+        var h = S.hallado;
+        app.innerHTML = pasos(3) + '<h2>Confirma tus datos de contacto</h2><p class="ayuda">Para proteger tu información, escribe tu celular y tu correo completos. Los que tenemos guardados son:</p>' +
+            '<div class="caja"><b>Celular:</b> ' + esc(h.celular_mask || 'no registrado') + '<br><b>Correo:</b> ' + esc(h.correo_mask || 'no registrado') + '</div>' +
+            '<label for="cel">Celular</label><input id="cel" type="tel" inputmode="tel" autocomplete="tel">' +
+            '<label for="cor">Correo</label><input id="cor" type="email" autocomplete="email">' +
+            '<p class="error" id="err"></p><button class="btn" id="conf">Confirmar</button>' +
+            '<button class="enlace" id="otros" type="button">Cambió mi celular o correo: llenaré mis datos de nuevo</button>';
+        document.getElementById('conf').onclick = async function () {
+            var btn = this, cel = document.getElementById('cel').value, cor = document.getElementById('cor').value;
+            if (!cel.trim() || !cor.trim()) { error('Escribe tu celular y tu correo.'); return; }
+            error(''); ocupado(btn, true, 'Verificando…');
+            try {
+                var r = await AV.rpc('confirmar_persona', { p_doc: S.doc, p_celular: cel, p_correo: cor }, true);
+                if (r && r.confirmado) { S.previo = r; pasoDatos(); }
+                else { ocupado(btn, false, 'Confirmar'); error('Los datos no coinciden con los que tenemos. Revísalos o llena tus datos de nuevo.'); }
+            } catch (e) { ocupado(btn, false, 'Confirmar'); error(msg(e)); }
+        };
+        document.getElementById('otros').onclick = function () { S.previo = null; pasoDatos(); };
+    }
+
+    // ───────── Paso 4: datos ─────────
+    function pasoDatos() {
+        var p = S.previo || {}, d = S.datos || {};
+        function v(k) { return esc(d[k] != null ? d[k] : (p[k] || '')); }
+        app.innerHTML = pasos(4) + '<h2>Tus datos</h2><p class="ayuda">Revisa y completa todos los campos. Puedes corregir lo que haya cambiado.</p>' +
+            '<label for="nom">Nombres y apellidos</label><input id="nom" autocomplete="name" value="' + v('nombres') + '">' +
+            '<label>Sexo</label><div class="opciones">' +
+            '<label class="opcion"><input type="radio" name="sx" value="hombre"' + ((d.sexo || p.sexo) === 'hombre' ? ' checked' : '') + '>Hombre</label>' +
+            '<label class="opcion"><input type="radio" name="sx" value="mujer"' + ((d.sexo || p.sexo) === 'mujer' ? ' checked' : '') + '>Mujer</label></div>' +
+            '<div class="fila"><div><label for="fn">Fecha de nacimiento</label><input id="fn" type="date" max="' + new Date().toISOString().slice(0, 10) + '" value="' + v('fecha_nacimiento') + '"></div>' +
+            '<div><label for="ed">Edad</label><input id="ed" readonly tabindex="-1" placeholder="Se calcula sola"></div></div>' +
+            '<div class="fila"><div><label for="cel">Celular</label><input id="cel" type="tel" inputmode="tel" value="' + v('celular') + '"></div>' +
+            '<div><label for="cor">Correo</label><input id="cor" type="email" value="' + v('correo') + '"></div></div>' +
+            '<label for="lid">Líder (nombre y apellido)</label><input id="lid" value="' + v('lider') + '">' +
+            '<label for="ec">Estado civil</label><select id="ec"><option value="">Elige una opción</option>' +
+            ['Soltero(a)', 'Casado(a)', 'Conviviente', 'Divorciado(a)', 'Viudo(a)'].map(function (o) { return '<option' + ((d.estado_civil || p.estado_civil) === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' +
+            '<div class="caja aviso" id="aviso" hidden></div><p class="error" id="err"></p><button class="btn" id="sig">Continuar</button>';
+        var fn = document.getElementById('fn');
+        function actualizar() {
+            var ed = document.getElementById('ed'), av = document.getElementById('aviso'), txt = [];
+            if (fn.value) {
+                var e = edadDe(fn.value); ed.value = e + ' años';
+                if (ev.edad_min != null && e < ev.edad_min) txt.push('Este evento es para personas desde ' + ev.edad_min + ' años.');
+                if (ev.edad_max != null && e > ev.edad_max) txt.push('Este evento es para personas hasta ' + ev.edad_max + ' años.');
+            } else ed.value = '';
+            var sx = (document.querySelector('input[name=sx]:checked') || {}).value;
+            if (ev.publico === 'hombres' && sx === 'mujer') txt.push('Este evento es solo para hombres.');
+            if (ev.publico === 'mujeres' && sx === 'hombre') txt.push('Este evento es solo para mujeres.');
+            av.hidden = !txt.length; av.innerHTML = txt.map(esc).join('<br>');
+            return txt;
+        }
+        fn.onchange = actualizar; fn.oninput = actualizar;
+        document.querySelectorAll('input[name=sx]').forEach(function (r) { r.onchange = actualizar; });
+        actualizar();
+        document.getElementById('sig').onclick = function () {
+            var g = function (i) { return document.getElementById(i).value.trim(); };
+            var sx = (document.querySelector('input[name=sx]:checked') || {}).value;
+            var nom = g('nom').replace(/\s+/g, ' ');
+            if (nom.length < 5 || nom.indexOf(' ') < 0) return error('Escribe tus nombres y apellidos completos.');
+            if (!sx) return error('Indica si eres hombre o mujer.');
+            if (!fn.value) return error('Escribe tu fecha de nacimiento.');
+            if (g('cel').replace(/\D/g, '').length < 7) return error('Escribe un celular válido.');
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('cor'))) return error('Escribe un correo válido.');
+            if (!g('lid')) return error('Escribe el nombre de tu líder.');
+            if (!g('ec')) return error('Elige tu estado civil.');
+            var problemas = actualizar();
+            if (problemas.length) return error('No cumples los requisitos de este evento: ' + problemas.join(' '));
+            S.datos = { nombres: nom, sexo: sx, fecha_nacimiento: fn.value, celular: g('cel'), correo: g('cor').toLowerCase(), lider: g('lid'), estado_civil: g('ec') };
+            pasoPago();
+        };
+    }
+
+    // ───────── Paso 5: pago ─────────
+    var DATOS_PAGO = '<div class="caja"><b>Yape / Plin:</b> 964940579 · Yvan A. Burneo Reyes<br>' +
+        '<b>BCP</b> cta. corriente soles: 355-9925164-0-38 · dólares: 355-9842920-1-00<br>' +
+        '<b>Interbank</b> cta. soles: 5133004847538 · dólares: 5133004847553<br>Titular: Yvan A. Burneo Reyes</div>';
+    function pasoPago() {
+        var gratis = !(Number(ev.costo) > 0);
+        app.innerHTML = pasos(5) + '<h2>' + (gratis ? 'Confirma tu inscripción' : 'Forma de pago') + '</h2>' +
+            (gratis ? '' : '<p class="ayuda">Costo del evento: <b>' + soles(ev.costo) + '</b>. Puedes pagar completo o por abonos y volver después con tu documento para agregar más pagos.</p>' +
+            '<div class="opciones" id="fp">' +
+            [['yape', 'Yape'], ['plin', 'Plin'], ['transferencia', 'Transferencia'], ['efectivo', 'Efectivo'], ['pagar_despues', 'Pagar después']].map(function (o) { return '<label class="opcion"><input type="radio" name="fp" value="' + o[0] + '">' + o[1] + '</label>'; }).join('') + '</div>' +
+            '<div id="digital" hidden>' + DATOS_PAGO + '<label for="monto">Monto que pagas ahora (S/)</label><input id="monto" type="number" min="1" step="0.01" max="' + Number(ev.costo) + '" inputmode="decimal">' +
+            '<label for="foto">Captura del comprobante</label><input id="foto" type="file" accept="image/*"></div>' +
+            '<div class="caja aviso" id="nota" hidden></div>') +
+            '<label class="check"><input type="checkbox" id="acepto"><span>Acepto que Agua Viva Huancayo use mis datos personales solo para gestionar esta inscripción. Únicamente el equipo administrador puede verlos.</span></label>' +
+            '<p class="error" id="err"></p><button class="btn" id="enviar">Inscribirme</button><button class="btn sec" id="atras">Volver a mis datos</button>';
+        var nota = document.getElementById('nota');
+        document.getElementById('atras').onclick = pasoDatos;
+        document.querySelectorAll('input[name=fp]').forEach(function (r) {
+            r.onchange = function () {
+                var dig = ['yape', 'plin', 'transferencia'].indexOf(r.value) >= 0;
+                document.getElementById('digital').hidden = !dig;
+                nota.hidden = dig;
+                if (r.value === 'efectivo') nota.textContent = 'Entregarás el efectivo al equipo de Agua Viva. Tu inscripción quedará por validar hasta que se confirme el pago.';
+                if (r.value === 'pagar_despues') nota.textContent = 'Esta información se va a validar antes de aceptar la inscripción. Solo el administrador puede aprobarla.';
+                if (dig) nota.hidden = true;
+            };
+        });
+        document.getElementById('enviar').onclick = enviar;
+    }
+    async function enviar() {
+        var btn = document.getElementById('enviar'), gratis = !(Number(ev.costo) > 0);
+        var fp = gratis ? 'pagar_despues' : (document.querySelector('input[name=fp]:checked') || {}).value;
+        if (!fp) return error('Elige una forma de pago.');
+        if (!document.getElementById('acepto').checked) return error('Debes aceptar el aviso de datos personales.');
+        var dig = ['yape', 'plin', 'transferencia'].indexOf(fp) >= 0, monto = 0, archivo = null;
+        if (dig) {
+            monto = parseFloat(document.getElementById('monto').value);
+            archivo = document.getElementById('foto').files[0];
+            if (!(monto > 0)) return error('Escribe el monto que pagaste.');
+            if (monto > Number(ev.costo)) return error('El monto no puede superar el costo del evento.');
+            if (!archivo) return error('Sube la captura de tu comprobante.');
+            if (archivo.size > 8 * 1024 * 1024) return error('La imagen pesa más de 8 MB. Sube una más liviana.');
+        }
+        error(''); ocupado(btn, true, 'Enviando…');
+        try {
+            var d = S.datos;
+            var r = await AV.rpc('inscribir_evento', { p_evento: ev.id, p_datos: { doc_tipo: S.tipo, doc_numero: S.doc, nombres: d.nombres, sexo: d.sexo, fecha_nacimiento: d.fecha_nacimiento, celular: d.celular, correo: d.correo, lider: d.lider, estado_civil: d.estado_civil, forma_pago: fp, acepta_datos: true } }, true);
+            var abono = null;
+            if (dig) {
+                try {
+                    var ruta = await AV.subirComprobante(archivo, 'evento-' + ev.id + '/' + S.doc);
+                    abono = await AV.rpc('registrar_abono', { p_inscripcion: r.id, p_monto: monto, p_metodo: fp, p_path: ruta }, true);
+                } catch (e2) { S.errorAbono = msg(e2); }
+            }
+            pasoListo(r, abono, dig ? monto : 0);
+        } catch (e) { ocupado(btn, false, 'Inscribirme'); error(msg(e)); }
+    }
+    function pasoListo(r, abono, monto) {
+        var saldo = abono ? abono.saldo : Number(ev.costo);
+        app.innerHTML = '<div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>' +
+            '<h2>Inscripción recibida</h2><p class="ayuda">' + esc(S.datos.nombres) + ', quedaste inscrito(a) en <b>' + esc(ev.nombre) + '</b>.</p></div>' +
+            '<div class="caja">Estado: <b>por validar</b>. El administrador revisará tu inscripción' + (monto ? ' y tu comprobante de ' + soles(monto) : '') + ' antes de aceptarla.' +
+            (Number(ev.costo) > 0 ? '<br>Saldo pendiente: <b>' + soles(saldo) + '</b>. Cuando quieras abonar, vuelve a esta página y elige "Ya me inscribí y quiero agregar un pago".' : '') + '</div>' +
+            (S.errorAbono ? '<p class="error">Tu inscripción se guardó, pero el comprobante no se pudo enviar (' + esc(S.errorAbono) + '). Vuelve y agrégalo con "Agregar un pago".</p>' : '') +
+            '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="index.html#eventos">Volver a eventos</a>';
+        window.scrollTo(0, 0);
+    }
+
+    // ───────── Agregar un pago a una inscripción existente ─────────
+    function pasoAcceso() {
+        app.innerHTML = '<h2>Agregar un pago</h2><p class="ayuda">Escribe tu documento, celular y correo tal como los registraste.</p>' +
+            '<label for="doc">Número de documento</label><input id="doc" autocomplete="off" maxlength="20" value="' + esc(S.doc || '') + '">' +
+            '<label for="cel">Celular</label><input id="cel" type="tel" inputmode="tel"><label for="cor">Correo</label><input id="cor" type="email">' +
+            '<p class="error" id="err"></p><button class="btn" id="ver">Ver mis inscripciones</button><button class="btn sec" id="atras">Volver</button>';
+        document.getElementById('atras').onclick = pasoDocumento;
+        document.getElementById('ver').onclick = async function () {
+            var btn = this, doc = document.getElementById('doc').value.replace(/\s/g, ''), cel = document.getElementById('cel').value, cor = document.getElementById('cor').value;
+            if (doc.length < 6 || !cel.trim() || !cor.trim()) return error('Completa los tres datos.');
+            error(''); ocupado(btn, true, 'Buscando…');
+            try {
+                var lista = await AV.rpc('mis_inscripciones', { p_doc: doc, p_celular: cel, p_correo: cor }, true);
+                if (!lista.length) { ocupado(btn, false, 'Ver mis inscripciones'); return error('No encontramos una inscripción con esos datos.'); }
+                S.doc = doc; pasoMisInscripciones(lista);
+            } catch (e) { ocupado(btn, false, 'Ver mis inscripciones'); error(msg(e)); }
+        };
+    }
+    var nombreEstado = { pendiente: 'Pendiente de pago', por_validar: 'Por validar', con_abonos: 'Con abonos', cancelado: 'Cancelado', becado: 'Becado', deuda: 'Con deuda', rechazado: 'Rechazado' };
+    function pasoMisInscripciones(lista) {
+        app.innerHTML = '<h2>Tus inscripciones</h2><ul class="lista">' + lista.map(function (i, k) {
+            var saldo = Math.max(Number(i.costo) - Number(i.beca) - Number(i.pagado) - Number(i.por_revisar), 0);
+            return '<li><b>' + esc(i.evento) + '</b><br>Estado: ' + esc(nombreEstado[i.estado] || i.estado) + '<br>Costo ' + soles(i.costo) + ' · aprobado ' + soles(i.pagado) + ' · por revisar ' + soles(i.por_revisar) + '<br>Saldo: <b>' + soles(saldo) + '</b>' +
+                (i.abonos.length ? '<br><small>' + i.abonos.map(function (a) { return fecha(a.fecha.slice(0, 10)) + ' ' + soles(a.monto) + ' (' + (a.estado === 'por_revisar' ? 'por revisar' : a.estado) + ')'; }).join(' · ') + '</small>' : '') +
+                (saldo > 0 ? '<br><button class="enlace" data-k="' + k + '">Agregar un pago</button>' : '') + '</li>';
+        }).join('') + '</ul><button class="btn sec" id="atras">Volver</button>';
+        document.getElementById('atras').onclick = pasoDocumento;
+        app.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { pasoNuevoAbono(lista[b.dataset.k], lista); }; });
+    }
+    function pasoNuevoAbono(i, lista) {
+        var saldo = Math.max(Number(i.costo) - Number(i.beca) - Number(i.pagado) - Number(i.por_revisar), 0);
+        app.innerHTML = '<h2>Agregar un pago</h2><p class="ayuda">' + esc(i.evento) + ' · saldo ' + soles(saldo) + '</p>' +
+            '<label>Medio de pago</label><div class="opciones">' + [['yape', 'Yape'], ['plin', 'Plin'], ['transferencia', 'Transferencia']].map(function (o, k) { return '<label class="opcion"><input type="radio" name="mp" value="' + o[0] + '"' + (k === 0 ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div>' +
+            DATOS_PAGO + '<label for="monto">Monto (S/)</label><input id="monto" type="number" min="1" step="0.01" max="' + saldo + '" inputmode="decimal">' +
+            '<label for="foto">Captura del comprobante</label><input id="foto" type="file" accept="image/*">' +
+            '<p class="error" id="err"></p><button class="btn" id="env">Enviar pago</button><button class="btn sec" id="atras">Volver</button>';
+        document.getElementById('atras').onclick = function () { pasoMisInscripciones(lista); };
+        document.getElementById('env').onclick = async function () {
+            var btn = this, monto = parseFloat(document.getElementById('monto').value), f = document.getElementById('foto').files[0];
+            if (!(monto > 0)) return error('Escribe el monto que pagaste.');
+            if (monto > saldo + 0.001) return error('El monto supera tu saldo pendiente.');
+            if (!f) return error('Sube la captura de tu comprobante.');
+            if (f.size > 8 * 1024 * 1024) return error('La imagen pesa más de 8 MB.');
+            error(''); ocupado(btn, true, 'Enviando…');
+            try {
+                var ruta = await AV.subirComprobante(f, 'abonos/' + S.doc);
+                await AV.rpc('registrar_abono', { p_inscripcion: i.id, p_monto: monto, p_metodo: document.querySelector('input[name=mp]:checked').value, p_path: ruta }, true);
+                app.innerHTML = '<div class="ok"><h2>Pago enviado</h2><p class="ayuda">El administrador revisará tu comprobante y se actualizará tu saldo.</p></div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="index.html#eventos">Volver a eventos</a>';
+            } catch (e) { ocupado(btn, false, 'Enviar pago'); error(msg(e)); }
+        };
+    }
+
+    // ───────── Inicio: cargar el evento ─────────
+    async function iniciar() {
+        var id = params.get('evento');
+        if (!id || !/^[0-9a-f-]{36}$/i.test(id)) { app.innerHTML = '<h2>Elige un evento</h2><p class="ayuda">Entra desde la lista de eventos para inscribirte.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="index.html#eventos">Ver eventos</a>'; return; }
+        try {
+            var lista = await AV.listar('eventos', 'select=*&id=eq.' + id + '&abierto=eq.true', true);
+            ev = lista[0];
+            var hoy = new Date().toISOString().slice(0, 10);
+            if (!ev) throw new Error('Este evento no está abierto para inscripciones.');
+            if (ev.inscripciones_desde && hoy < ev.inscripciones_desde) throw new Error('Las inscripciones empiezan el ' + fecha(ev.inscripciones_desde) + '.');
+            if (ev.inscripciones_hasta && hoy > ev.inscripciones_hasta) throw new Error('Las inscripciones cerraron el ' + fecha(ev.inscripciones_hasta) + '.');
+            document.getElementById('titulo').textContent = ev.nombre;
+            document.title = 'Inscripción – ' + ev.nombre;
+            var m = [];
+            if (ev.fecha_inicio) m.push('<b>' + fecha(ev.fecha_inicio) + (ev.fecha_fin && ev.fecha_fin !== ev.fecha_inicio ? ' al ' + fecha(ev.fecha_fin) : '') + '</b>');
+            if (ev.lugar) m.push(esc(ev.lugar));
+            m.push(esc(etiquetaPublico[ev.publico] || ''));
+            if (Number(ev.costo) > 0) m.push(soles(ev.costo));
+            document.getElementById('meta').innerHTML = m.filter(Boolean).join(' · ');
+            pasoDocumento();
+        } catch (e) {
+            document.getElementById('meta').textContent = '';
+            app.innerHTML = '<h2>No se puede inscribir</h2><p class="ayuda">' + esc(e.message) + '</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="index.html#eventos">Ver otros eventos</a>';
+        }
+    }
+    iniciar();
+})();
+</script>
+</body>
+</html>

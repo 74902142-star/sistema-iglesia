@@ -40,7 +40,7 @@
                 <a href="edl.html" class="nav-link" id="nav-edl"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>EDL</span></a>
                 <a href="kids.html" class="nav-link" id="nav-kids"><span class="nav-icon"><i data-lucide="heart"></i></span><span>KIDS</span></a>
                 <a href="lideres.html" class="nav-link" id="nav-lideres"><span class="nav-icon"><i data-lucide="users"></i></span><span>LIDERES</span></a>
-                <a href="aula-virtual.html" class="nav-link" id="nav-aula"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>Aula Virtual</span></a>
+                <a href="aula-admin.html" class="nav-link" id="nav-aula"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>Aula Virtual</span></a>
                 <a href="notas.html" class="nav-link" id="nav-notas"><span class="nav-icon"><i data-lucide="clipboard-check"></i></span><span>Registro de Notas</span></a>
             </div>
             <div class="nav-section-content" style="margin-top: auto;">
@@ -150,7 +150,7 @@
         </div>
     </div>
 
-    <script src="auth.js?v=5"></script>
+    <script src="auth.js?v=13"></script>
     <script>
         // Init Lucide (non-blocking)
         if (typeof lucide !== 'undefined') if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -177,7 +177,16 @@
             document.querySelectorAll('.guest-only').forEach(el => el.style.display = 'block');
             document.getElementById('groupNombreInvitado').style.display = 'block';
             document.getElementById('nombreInvitado').value = usuario.nombre !== 'Invitado' ? usuario.nombre : '';
-            document.getElementById('subtituloForm').textContent = 'Registra la asistencia de tu servicio';
+            (function () {
+                var n = (usuario.nombre && usuario.nombre !== 'Invitado') ? usuario.nombre : '';
+                document.getElementById('tituloHeaderForm').textContent = 'Reporte de asistencia a servicios';
+                var sub = document.getElementById('subtituloForm');
+                sub.innerHTML = '';
+                var st = document.createElement('strong'); st.textContent = n || 'Invitado';
+                sub.appendChild(st);
+                sub.appendChild(document.createTextNode(' · Stage manager. Registra los conteos por ministerio.'));
+                var ht = document.querySelector('.header-title'); if (ht) ht.textContent = 'Reporte de asistencia a servicios';
+            })();
             document.getElementById('btnVolver').onclick = () => { window.location.href = 'guest.html'; };
         } else if (esAdmin) {
             document.querySelectorAll('.guest-only').forEach(el => el.style.display = 'none');

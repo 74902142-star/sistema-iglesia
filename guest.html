@@ -179,18 +179,8 @@
                 <i data-lucide="clipboard-list" style="width: 24px; height: 24px;"></i>
             </div>
             <div class="module-info">
-                <h3>Reporte de Asistencia</h3>
-                <p>Registra la asistencia de los servicios. Llena los conteos por ministerio y asistentes.</p>
-            </div>
-        </a>
-
-        <a href="edl.html" class="module-card" id="opt-edl" style="display:flex;">
-            <div class="module-icon">
-                <i data-lucide="graduation-cap" style="width: 24px; height: 24px;"></i>
-            </div>
-            <div class="module-info">
-                <h3>EDL — Escuela de Liderazgo</h3>
-                <p>Inscríbete a los cursos y seminarios disponibles. Completa tus datos para matricularte.</p>
+                <h3>Reporte de asistencia a servicios</h3>
+                <p><strong>Stage manager.</strong> Llena los conteos por ministerio y asistentes.</p>
             </div>
         </a>
 
@@ -214,7 +204,7 @@
             </div>
         </a>
 
-        <a href="aula-virtual.html" class="module-card" id="opt-aula">
+        <a href="aula-admin.html" class="module-card" id="opt-aula">
             <div class="module-icon" style="background:#00334f;">
                 <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
             </div>
@@ -239,7 +229,7 @@
         </button>
     </div>
 
-    <script src="auth.js?v=5"></script>
+    <script src="auth.js?v=13"></script>
     <script>
         // Init Lucide
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -260,15 +250,12 @@
             var esTutor = esNombreTutorOEdl(user && user.nombre);
             var elN = document.getElementById('opt-notas');
             var elI = document.getElementById('opt-ingreso');
-            var elE = document.getElementById('opt-edl');
             if (esTutor) {
                 elN.style.display = 'flex';
                 elI.style.display = 'none';
-                elE.style.display = 'none';
             } else {
                 elN.style.display = 'none';
                 elI.style.display = 'flex';
-                elE.style.display = 'flex';
             }
             ['opt-kids', 'opt-lideres', 'opt-aula'].forEach(function (id) {
                 var el = document.getElementById(id);

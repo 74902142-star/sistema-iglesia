@@ -2,14 +2,64 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0;url=ingreso.html">
-    <title>Registro invitado | Iglesia Agua Viva</title>
-    <script>
-        localStorage.setItem('usuarioActual', JSON.stringify({ rol: 'invitado', nombre: 'Invitado', email: '' }));
-        window.location.replace('ingreso.html');
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de asistencia a servicios | Agua Viva Huancayo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Source Sans 3', system-ui, sans-serif;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+            background: radial-gradient(900px 500px at 20% 0%, #3a78c8 0%, transparent 60%), linear-gradient(160deg, #1b335f, #26488a 70%, #2a4f8f);
+            color: #101d36;
+        }
+        .tarjeta { width: 100%; max-width: 420px; background: #fff; border-radius: 24px; padding: 36px 30px 30px; box-shadow: 0 30px 70px rgba(10, 25, 60, .45); }
+        .logo { width: 72px; height: 72px; border-radius: 50%; display: block; margin: 0 auto 16px; }
+        h1 { font-size: 24px; font-weight: 900; text-align: center; color: #1b335f; line-height: 1.15; letter-spacing: -.01em; }
+        .sub { text-align: center; color: #5b6b85; font-size: 15px; margin: 8px 0 26px; }
+        label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; color: #1b335f; }
+        input { width: 100%; padding: 15px 16px; border: 2px solid #d6e6f5; border-radius: 14px; font: inherit; font-size: 16px; background: #f5f9fd; outline: none; transition: border-color .2s, box-shadow .2s; }
+        input:focus { border-color: #26488a; box-shadow: 0 0 0 4px rgba(79, 195, 240, .3); background: #fff; }
+        .error { color: #c0392b; font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+        button { width: 100%; margin-top: 12px; padding: 15px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg, #1b335f, #2a7ab8); box-shadow: 0 10px 24px rgba(27, 51, 95, .35); transition: transform .15s; }
+        button:active { transform: scale(.98); }
+        .volver { display: block; text-align: center; margin-top: 18px; color: #5b6b85; font-size: 14px; text-decoration: none; }
+        .volver:hover { color: #1b335f; }
+        @keyframes sacudir { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .sacudir { animation: sacudir .35s; }
+    </style>
+    <script src="auth.js?v=13"></script>
 </head>
 <body>
-    <p>Redirigiendo al registro de asistencia…</p>
+    <main class="tarjeta">
+        <img class="logo" src="logo.png" alt="Logo de Agua Viva">
+        <h1>Reporte de asistencia a servicios</h1>
+        <p class="sub">Para stage manager. Escribe tu nombre y apellido para continuar.</p>
+        <form id="f" novalidate>
+            <label for="nombre">Tu nombre</label>
+            <input id="nombre" type="text" autocomplete="name" placeholder="Nombre y apellido" autofocus>
+            <p class="error" id="err" role="alert"></p>
+            <button type="submit">Continuar</button>
+        </form>
+        <a class="volver" href="index.html">Volver al inicio</a>
+    </main>
+    <script>
+        document.getElementById('f').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var inp = document.getElementById('nombre');
+            var nombre = inp.value.trim().replace(/\s+/g, ' ');
+            var err = document.getElementById('err');
+            if (!Auth.nombreValido(nombre)) {
+                err.textContent = 'Escribe tu nombre y apellido.';
+                inp.classList.remove('sacudir'); void inp.offsetWidth; inp.classList.add('sacudir');
+                inp.focus();
+                return;
+            }
+            Auth.entrarComoInvitado(nombre);
+            location.href = 'ingreso.html';
+        });
+    </script>
 </body>
 </html>

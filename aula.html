@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula virtual – Agua Viva Huancayo</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --lago:#1b335f; --lago-2:#26488a; --agua:#4fc3f0; --agua-d:#2a4f8f; --sol:#46d1ab; --espuma:#e3f1fb; --papel:#f5f9fd; --tinta:#101d36; --suave:#55688a; --borde:#d3e0ef; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Source Sans 3',system-ui,sans-serif; background:var(--papel); color:var(--tinta); line-height:1.5; min-height:100vh; display:flex; flex-direction:column; }
+        header { background:var(--lago); color:#fff; padding:14px clamp(16px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:14px; }
+        .marca { display:flex; align-items:center; gap:12px; font-weight:800; font-size:17px; }
+        .marca img { width:38px; height:38px; border-radius:10px; background:#fff; padding:3px; }
+        .salir { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; border:1.5px solid rgba(255,255,255,.45); background:transparent; color:#fff; font:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+        .salir:hover { background:rgba(255,255,255,.14); }
+        .portada { background:linear-gradient(160deg,var(--lago),var(--lago-2)); color:#fff; padding:36px clamp(16px,4vw,48px) 70px; position:relative; }
+        .portada-in { max-width:1000px; margin:0 auto; }
+        .portada h1 { font-size:clamp(1.7rem,4vw,2.6rem); line-height:1.1; letter-spacing:-.02em; font-weight:800; }
+        .portada p { margin-top:8px; color:rgba(255,255,255,.8); font-size:1.05rem; }
+        .olas { position:absolute; left:0; right:0; bottom:-1px; width:100%; height:48px; display:block; }
+        main { flex:1; max-width:1000px; width:100%; margin:0 auto; padding:10px clamp(16px,4vw,48px) 50px; }
+        .cursos { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; margin-top:6px; }
+        .curso { background:#fff; border:1px solid var(--borde); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:10px; border-top:4px solid var(--agua); }
+        .curso h2 { font-size:1.25rem; color:var(--lago); letter-spacing:-.01em; }
+        .dato { display:flex; gap:8px; align-items:flex-start; font-size:14.5px; color:var(--suave); }
+        .dato svg { flex:none; margin-top:2px; color:var(--agua-d); }
+        .examen { margin-top:6px; padding:12px 14px; border-radius:12px; background:var(--espuma); font-size:14.5px; color:var(--tinta); }
+        .vacio, .error { text-align:center; padding:50px 20px; color:var(--suave); }
+        .error { color:#b3261e; font-weight:600; }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 20px; border:0; border-radius:12px; background:var(--agua-d); color:#fff; font:inherit; font-weight:700; font-size:15px; cursor:pointer; }
+        .btn:hover { background:#1f3f78; } .btn:disabled { opacity:.6; cursor:default; }
+        .btn.sec { background:#fff; color:var(--agua-d); border:1.5px solid var(--borde); }
+        .examen .btn { margin-top:10px; }
+        #examen { position:fixed; inset:0; z-index:50; background:var(--papel); overflow:auto; display:none; }
+        #examen.on { display:block; }
+        .ex-barra { position:sticky; top:0; z-index:2; background:var(--lago); color:#fff; padding:12px clamp(16px,4vw,48px); display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        .ex-barra b { font-size:1.05rem; } .ex-tiempo { font-variant-numeric:tabular-nums; font-weight:800; font-size:1.2rem; background:rgba(255,255,255,.14); padding:6px 14px; border-radius:999px; }
+        .ex-tiempo.poco { background:#b3261e; }
+        .ex-cuerpo { max-width:760px; margin:0 auto; padding:24px clamp(16px,4vw,32px) 60px; }
+        .ex-cuerpo.sin-copiar { user-select:none; -webkit-user-select:none; }
+        .pregunta { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:18px 20px; margin-bottom:16px; }
+        .pregunta h3 { font-size:1.05rem; margin-bottom:12px; line-height:1.35; }
+        .pregunta .pts { font-weight:600; font-size:.85rem; color:var(--suave); margin-left:6px; }
+        .op { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1.5px solid var(--borde); border-radius:10px; margin-top:8px; cursor:pointer; }
+        .op:has(input:checked) { border-color:var(--agua-d); background:var(--espuma); }
+        .op input { margin-top:4px; }
+        textarea.resp { width:100%; min-height:110px; padding:12px; font:inherit; border:1.5px solid var(--borde); border-radius:10px; }
+        .aviso { background:#fff6e0; border:1px solid #f0d89a; border-radius:12px; padding:14px 16px; margin:14px 0; font-size:15px; }
+        .nota-grande { font-size:3rem; font-weight:900; color:var(--lago); line-height:1; }
+        .rev { border-left:4px solid var(--borde); padding:8px 14px; margin:10px 0; background:#fff; border-radius:0 10px 10px 0; font-size:15px; }
+        .rev.ok { border-color:var(--sol); } .rev.mal { border-color:#b3261e; }
+        footer { text-align:center; padding:18px; font-size:13px; color:var(--suave); }
+    </style>
+</head>
+<body>
+<header>
+    <div class="marca"><img src="logo.png" alt="Logo de Agua Viva"><span>Aula virtual</span></div>
+    <button class="salir" id="salir"><i data-lucide="log-out" style="width:16px;height:16px"></i> Salir</button>
+</header>
+<div class="portada">
+    <div class="portada-in">
+        <h1 id="saludo">Hola</h1>
+        <p id="ciclo"></p>
+    </div>
+    <svg class="olas" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 180 20, 360 20, 540 70 S 900 120, 1080 70 S 1320 30, 1440 60 L1440 150 L0 150 Z" fill="#4fc3f0" opacity=".35"/><path d="M0 118 C 240 90, 480 90, 720 118 S 1200 146, 1440 112 L1440 150 L0 150 Z" fill="#f5f9fd"/></svg>
+</div>
+<main>
+    <div class="cursos" id="cursos"><p class="vacio">Cargando tus cursos…</p></div>
+</main>
+<div id="examen" aria-live="polite"></div>
+<footer>© 2026 John Smith · Todos los derechos reservados</footer>
+
+<script>
+(function () {
+    'use strict';
+    var URL_BASE = 'https://bhuxtunecrqybnlmdspy.supabase.co', KEY = 'sb_publishable_O2I6gdmeKFfxE5J6KO5kcA_2-sADXLy';
+    var INACTIVIDAD_MS = 20 * 60 * 1000;
+    var EX = null;   // examen en curso
+    var cursos = [];
+    function leer() { try { return JSON.parse(sessionStorage.getItem('aulaSesion')); } catch (e) { return null; } }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function irAlLogin() { sessionStorage.removeItem('aulaSesion'); location.replace('index.html#aula'); }
+
+    var ses = leer();
+    if (!ses || !ses.token || Date.now() - (ses.ultima || 0) > INACTIVIDAD_MS) { irAlLogin(); return; }
+
+    async function rpc(fn, args, keep) {
+        var r = await fetch(URL_BASE + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: !!keep, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+        var d = await r.json().catch(function () { return null; });
+        if (!r.ok) { var e = new Error((d && d.message) || 'Error'); e.estado = r.status; throw e; }
+        return d;
+    }
+
+    // Cierre por inactividad (20 min; no corre durante un examen) y botón Salir
+    function tocar() { var s = leer(); if (s) { s.ultima = Date.now(); sessionStorage.setItem('aulaSesion', JSON.stringify(s)); } }
+    ['click', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(function (ev) { document.addEventListener(ev, function () { if (Date.now() - (leer() || {}).ultima > 5000) tocar(); }, { passive: true }); });
+    setInterval(function () { if (EX && EX.activo) return; var s = leer(); if (!s || Date.now() - s.ultima > INACTIVIDAD_MS) salir(); }, 30000);
+    async function salir() { try { await rpc('aula_salir', { p_token: ses.token }); } catch (e) { } irAlLogin(); }
+    document.getElementById('salir').onclick = salir;
+
+    function fecha(iso) { return new Date(iso).toLocaleString('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); }
+    function tarjetaExamen(k) {
+        var x = k.examen;
+        if (k.cancelado) return 'Este curso no se dictará en este ciclo. Tu inscripción se conserva para el siguiente ciclo.';
+        if (!x) return 'El examen de este curso aún no está programado.';
+        var base = '<b>' + esc(x.titulo) + '</b><br>' + x.duracion_min + ' minutos · un solo intento · cierra el ' + esc(fecha(x.cierra));
+        var ahora = Date.now();
+        if (x.estado === 'sin_iniciar') {
+            if (x.abre && ahora < new Date(x.abre).getTime()) return base + '<br>Se abre el ' + esc(fecha(x.abre)) + '.';
+            if (ahora > new Date(x.cierra).getTime()) return base + '<br>El plazo de este examen terminó.';
+            return base + '<br><button class="btn" data-ex="' + x.id + '">Rendir examen</button>';
+        }
+        if (x.estado === 'en_curso') return base + '<br>Tu examen está siendo calificado. Actualiza en un momento.';
+        return base + '<br><button class="btn sec" data-res="' + x.id + '">Ver mi resultado</button>';
+    }
+    function pintarCursos() {
+        var c = document.getElementById('cursos');
+        if (!cursos.length) { c.innerHTML = '<p class="vacio">No encontramos cursos inscritos en este ciclo.</p>'; return; }
+        c.innerHTML = cursos.map(function (k) {
+            return '<article class="curso"><h2>' + esc(k.curso) + '</h2>' +
+                (k.sede ? '<div class="dato"><i data-lucide="map-pin" style="width:16px;height:16px"></i><span>' + esc(k.sede) + '</span></div>' : '') +
+                (k.horario ? '<div class="dato"><i data-lucide="clock" style="width:16px;height:16px"></i><span>' + esc(k.horario) + '</span></div>' : '') +
+                '<div class="examen">' + tarjetaExamen(k) + '</div></article>';
+        }).join('');
+        c.querySelectorAll('[data-ex]').forEach(function (b) { b.onclick = function () { confirmarExamen(b.dataset.ex); }; });
+        c.querySelectorAll('[data-res]').forEach(function (b) { b.onclick = function () { verResultado(b.dataset.res); }; });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+    async function cargarCursos() {
+        var c = document.getElementById('cursos');
+        try { cursos = await rpc('aula_mis_cursos', { p_token: ses.token }); pintarCursos(); }
+        catch (e) {
+            if (/venció/i.test(e.message)) { irAlLogin(); return; }
+            c.innerHTML = '<p class="error">No se pudieron cargar tus cursos. ' + esc(e.message) + '</p>';
+        }
+    }
+
+    // ───────── Examen ─────────
+    var ov = document.getElementById('examen');
+    function mostrarOv(html) { ov.innerHTML = html; ov.classList.add('on'); ov.scrollTop = 0; document.body.style.overflow = 'hidden'; }
+    function cerrarOv() { ov.classList.remove('on'); ov.innerHTML = ''; document.body.style.overflow = ''; EX = null; cargarCursos(); }
+
+    function confirmarExamen(id) {
+        var k = cursos.filter(function (c) { return c.examen && c.examen.id === id; })[0];
+        mostrarOv('<div class="ex-barra"><b>' + esc(k.curso) + '</b></div><div class="ex-cuerpo"><h2 style="font-size:1.5rem;color:var(--lago)">' + esc(k.examen.titulo) + '</h2>' +
+            '<div class="aviso"><b>Antes de empezar:</b><ul style="margin:8px 0 0 18px"><li>Tienes <b>' + k.examen.duracion_min + ' minutos</b> y un <b>solo intento</b>.</li>' +
+            '<li><b>No salgas de esta pantalla.</b> Si cambias de pestaña o de aplicación, o recargas la página, el examen se cierra y se califica hasta donde llegaste.</li>' +
+            '<li>Cuando se acabe el tiempo, el examen se envía solo.</li></ul></div>' +
+            '<p id="exError" class="error" style="padding:6px 0"></p><button class="btn" id="exIr">Empezar examen</button> <button class="btn sec" id="exNo">Volver</button></div>');
+        document.getElementById('exNo').onclick = cerrarOv;
+        document.getElementById('exIr').onclick = async function () {
+            this.disabled = true;
+            try { var d = await rpc('aula_examen_iniciar', { p_token: ses.token, p_examen: id }); empezar(id, d); }
+            catch (e) { this.disabled = false; document.getElementById('exError').textContent = e.message; }
+        };
+    }
+    function empezar(id, d) {
+        var t0 = Date.now(), restante = new Date(d.limite).getTime() - new Date(d.ahora).getTime();
+        EX = { id: id, activo: true, resp: {}, sucio: false, fin: t0 + restante };
+        mostrarOv('<div class="ex-barra"><b>' + esc(d.titulo) + '</b><span class="ex-tiempo" id="exT">--:--</span></div><div class="ex-cuerpo sin-copiar" oncontextmenu="return false">' +
+            (d.instrucciones ? '<p style="margin-bottom:16px;color:var(--suave)">' + esc(d.instrucciones) + '</p>' : '') +
+            d.preguntas.map(function (q, i) {
+                var pts = q.puntos ? '<span class="pts">(' + q.puntos + ' pts)</span>' : '';
+                var cuerpo = '';
+                if (q.tipo === 'alternativa') cuerpo = (q.opciones || []).map(function (o, k) { return '<label class="op"><input type="radio" name="' + q.id + '" value="' + k + '"><span>' + esc(o) + '</span></label>'; }).join('');
+                else if (q.tipo === 'vf') cuerpo = [['true', 'Verdadero'], ['false', 'Falso']].map(function (o) { return '<label class="op"><input type="radio" name="' + q.id + '" value="' + o[0] + '"><span>' + o[1] + '</span></label>'; }).join('');
+                else if (q.tipo === 'versiculos') cuerpo = '<p style="font-size:14px;color:var(--suave);margin-bottom:8px">Escríbelos tú mismo, con su cita y su texto (por ejemplo: Génesis 1:1 En el principio creó Dios los cielos y la tierra). Puedes usar la versión que prefieras.</p>' +
+                    [1, 2].map(function (n) { return '<label style="display:block;font-weight:600;font-size:14px;margin:10px 0 4px">Versículo ' + n + '</label><textarea class="resp vers" data-v="' + n + '" data-q="' + q.id + '" style="min-height:80px" placeholder="Cita y texto"></textarea>'; }).join('');
+                else cuerpo = '<textarea class="resp" name="' + q.id + '" placeholder="Escribe tu respuesta"></textarea>';
+                return '<div class="pregunta"><h3>' + (i + 1) + '. ' + esc(q.enunciado) + pts + '</h3>' + cuerpo + '</div>';
+            }).join('') + '<button class="btn" id="exEnviar">Enviar examen</button></div>');
+        ov.querySelectorAll('input[type=radio]').forEach(function (r) { r.onchange = function () { EX.resp[r.name] = r.value; EX.sucio = true; }; });
+        ov.querySelectorAll('textarea.resp:not(.vers)').forEach(function (r) { r.oninput = function () { EX.resp[r.name] = r.value; EX.sucio = true; }; });
+        // Versículos: se escriben a mano (se bloquea pegar y arrastrar texto)
+        ov.querySelectorAll('textarea.vers').forEach(function (r) {
+            ['paste', 'drop'].forEach(function (ev) { r.addEventListener(ev, function (e) { e.preventDefault(); }); });
+            r.oninput = function () {
+                var q = r.dataset.q, a = ov.querySelector('textarea[data-q="' + q + '"][data-v="1"]').value, b = ov.querySelector('textarea[data-q="' + q + '"][data-v="2"]').value;
+                EX.resp[q] = a + '\n§\n' + b; EX.sucio = true;
+            };
+        });
+        document.getElementById('exEnviar').onclick = function () {
+            if (!this.dataset.listo) { this.dataset.listo = '1'; this.textContent = 'Confirmar envío (ya no podrás cambiar tus respuestas)'; return; }
+            terminar('enviado');
+        };
+        EX.reloj = setInterval(function () {
+            var ms = EX.fin - Date.now(); if (ms <= 0) { terminar('tiempo'); return; }
+            var m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000), el = document.getElementById('exT');
+            if (el) { el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; el.classList.toggle('poco', ms < 60000); }
+        }, 500);
+        EX.guardado = setInterval(function () { if (EX && EX.activo && EX.sucio) { EX.sucio = false; rpc('aula_examen_guardar', { p_token: ses.token, p_examen: id, p_respuestas: EX.resp }, true).catch(function () { }); } }, 15000);
+    }
+    async function terminar(motivo) {
+        if (!EX || !EX.activo) return;
+        EX.activo = false; clearInterval(EX.reloj); clearInterval(EX.guardado);
+        var id = EX.id, resp = EX.resp;
+        mostrarOv('<div class="ex-cuerpo"><p class="vacio">Enviando tu examen…</p></div>');
+        try { await rpc('aula_examen_terminar', { p_token: ses.token, p_examen: id, p_respuestas: resp, p_motivo: motivo }, true); }
+        catch (e) { /* el servidor lo cierra solo al vencer */ }
+        verResultado(id, motivo);
+    }
+    // Salir de la pantalla = cerrar el examen
+    function salioDelExamen() { if (EX && EX.activo) terminar('salio'); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) salioDelExamen(); });
+    window.addEventListener('blur', salioDelExamen);
+    window.addEventListener('pagehide', salioDelExamen);
+    window.addEventListener('beforeunload', function (e) { if (EX && EX.activo) { e.preventDefault(); e.returnValue = ''; } });
+
+    async function verResultado(id, motivo) {
+        mostrarOv('<div class="ex-cuerpo"><p class="vacio">Cargando resultado…</p></div>');
+        try {
+            var r = await rpc('aula_examen_resultado', { p_token: ses.token, p_examen: id });
+            var aviso = (motivo || r.motivo) === 'salio' ? '<div class="aviso">Saliste de la pantalla del examen, así que se cerró y se calificó hasta donde llegaste.</div>' : ((motivo || r.motivo) === 'tiempo' ? '<div class="aviso">Se acabó el tiempo y tu examen se envió solo.</div>' : '');
+            var notaHtml = r.pendiente ? '<p class="nota-grande" style="font-size:1.4rem">Pendiente</p><p style="color:var(--suave);margin-top:6px">Tu nota estará lista cuando se revisen tus respuestas escritas.</p>' : '<p class="nota-grande">' + Number(r.nota).toFixed(Number(r.nota) % 1 ? 2 : 0) + '<span style="font-size:1.2rem;font-weight:700;color:var(--suave)"> / 20</span></p>';
+            var rev = (r.preguntas || []).map(function (q, i) {
+                var tu = q.tu, cor = q.correcta, tuTxt = tu, corTxt = cor;
+                if (q.tipo === 'alternativa') { tuTxt = tu != null && q.opciones ? q.opciones[Number(tu)] : null; corTxt = q.opciones ? q.opciones[Number(cor)] : cor; }
+                if (q.tipo === 'versiculos') { tuTxt = tu ? tu.split('\n§\n').map(function (v) { return v.trim(); }).filter(Boolean).join(' / ') : null; }
+                if (q.tipo === 'vf') { tuTxt = tu == null ? null : (tu === 'true' ? 'Verdadero' : 'Falso'); corTxt = cor === 'true' ? 'Verdadero' : 'Falso'; }
+                var clase = q.acierto === true ? 'ok' : (q.acierto === false ? 'mal' : '');
+                return '<div class="rev ' + clase + '"><b>' + (i + 1) + '. ' + esc(q.enunciado) + '</b><br>Tu respuesta: ' + (tuTxt ? esc(tuTxt) : '<i>sin responder</i>') +
+                    (q.acierto === false ? '<br>Respuesta correcta: <b>' + esc(corTxt) + '</b>' : '') + (q.tipo === 'escrita' ? '<br><i>Respuesta escrita: la revisa el equipo.</i>' : '') + '</div>';
+            }).join('');
+            mostrarOv('<div class="ex-barra"><b>' + esc(r.titulo) + '</b></div><div class="ex-cuerpo">' + aviso + '<div class="pregunta">' + notaHtml + '</div><h3 style="margin:18px 0 6px;color:var(--lago)">Revisa tus respuestas</h3>' + rev + '<button class="btn" id="exCerrar" style="margin-top:14px">Volver a mis cursos</button></div>');
+            document.getElementById('exCerrar').onclick = cerrarOv;
+        } catch (e) {
+            mostrarOv('<div class="ex-cuerpo"><p class="error">' + esc(e.message) + '</p><button class="btn" id="exCerrar">Volver a mis cursos</button></div>');
+            document.getElementById('exCerrar').onclick = cerrarOv;
+        }
+    }
+
+    document.getElementById('saludo').textContent = 'Hola, ' + String(ses.nombre || '').split(' ')[0].toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); });
+    document.getElementById('ciclo').textContent = 'Ciclo ' + ses.ciclo + ' · tus cursos';
+    cargarCursos();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+})();
+</script>
+</body>
+</html>

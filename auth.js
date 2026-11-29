@@ -24,12 +24,20 @@ const Auth = {
         return u && u.rol === 'voces';
     },
 
+    /** Nombre y apellido obligatorios (mínimo dos palabras). 'tutor' y 'edl' siguen siendo accesos de módulo. */
+    nombreValido(n) {
+        var t = String(n || '').trim().replace(/\s+/g, ' ');
+        if (/^(tutor|edl)$/i.test(t)) return true;
+        return t.split(' ').filter(function (w) { return w.length >= 2; }).length >= 2;
+    },
+
     entrarComoInvitado(nombre) {
         localStorage.setItem('usuarioActual', JSON.stringify({
             rol: 'invitado',
             nombre: (nombre || 'Invitado').trim() || 'Invitado',
             email: ''
         }));
+        try { localStorage.setItem('ultimaActividad', String(Date.now())); } catch (e) { }
     },
 
     requiereAdmin() {
@@ -44,56 +52,101 @@ const Auth = {
     permitirRegistro() {
         const u = this.getUsuario();
         if (u && (u.rol === 'invitado' || u.rol === 'admin')) return true;
-        this.entrarComoInvitado();
-        return true;
+        window.location.replace('index.html');
+        return false;
     },
 
     cerrarSesion() {
         localStorage.removeItem('usuarioActual');
+        localStorage.removeItem('ultimaActividad');
+        localStorage.removeItem('sbSesion');
         window.location.href = 'index.html';
     }
 };
 
-// ══════════════ Cierre por inactividad (5 minutos) ══════════════
-// Vale para admin e invitado: si no hay actividad (ratón, teclado, táctil)
-// durante 5 minutos, se cierra la sesión y se vuelve a index.html.
+// ══════════════ Sesión: cierre por inactividad (2 minutos) y acceso solo con inicio de sesión ══════════════
+// - Sin sesión, cualquier página interna lleva a index.html.
+// - Se guarda la hora de la última actividad. Si al abrir o volver a la página
+//   pasaron más de 2 minutos (aunque el celular haya congelado la página), se cierra la sesión.
 (function () {
-    var TIMEOUT_MS = 5 * 60 * 1000; // 5 minutos
+    var TIMEOUT_MS = 2 * 60 * 1000; // 2 minutos
+    var CLAVE = 'ultimaActividad';
     var timer = null;
+    var ultimaEscritura = 0;
+    var pagina = (location.pathname || '').split('/').pop() || '';
+    var esPublica = (pagina === '' || pagina === 'index.html' || pagina === 'login.html' || pagina === 'invitado.html');
 
-    function haySesion() {
-        try { return !!localStorage.getItem('usuarioActual'); } catch (e) { return false; }
+    function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function haySesion() { return !!leer('usuarioActual'); }
+
+    function irAlInicio() {
+        if (!esPublica) location.replace('index.html');
     }
 
-    function cerrarPorInactividad() {
-        if (!haySesion()) return;
+    function cerrar() {
         try {
             localStorage.removeItem('usuarioActual');
             localStorage.removeItem('tutorValidado');
+            localStorage.removeItem(CLAVE);
+            localStorage.removeItem('sbSesion');
         } catch (e) { }
-        // Evita bucle si ya estamos en index
-        var pag = (location.pathname || '').split('/').pop() || '';
-        if (pag !== 'index.html' && pag !== '' && pag !== '/') {
-            window.location.href = 'index.html';
-        }
+        irAlInicio();
     }
 
-    function reiniciarTimer() {
+    // true si hay sesión pero ya venció (o no tiene registro de actividad)
+    function vencida() {
+        if (!haySesion()) return false;
+        var t = parseInt(leer(CLAVE), 10);
+        return !t || (Date.now() - t) > TIMEOUT_MS;
+    }
+
+    function marcar(forzar) {
         if (!haySesion()) return;
-        clearTimeout(timer);
-        timer = setTimeout(cerrarPorInactividad, TIMEOUT_MS);
+        var ahora = Date.now();
+        if (!forzar && ahora - ultimaEscritura < 3000) return; // no escribir en cada movimiento
+        ultimaEscritura = ahora;
+        try { localStorage.setItem(CLAVE, String(ahora)); } catch (e) { }
     }
 
-    // Cualquier interacción del usuario reinicia el contador
-    ['mousemove', 'mousedown', 'keydown', 'keyup', 'touchstart', 'touchmove', 'scroll', 'click', 'focus']
-        .forEach(function (ev) {
-            document.addEventListener(ev, reiniciarTimer, { passive: true });
-        });
+    function armar() {
+        clearTimeout(timer);
+        if (haySesion()) timer = setTimeout(revisar, TIMEOUT_MS + 500);
+    }
 
-    // Al cargar la página, si hay sesión, arrancar el contador
-    document.addEventListener('DOMContentLoaded', reiniciarTimer);
-    // Por si auth.js se carga después del DOMContentLoaded
-    if (document.readyState !== 'loading') reiniciarTimer();
+    function revisar() {
+        if (vencida()) { cerrar(); return; }
+        armar();
+    }
+
+    function actividad() {
+        if (vencida()) { cerrar(); return; }
+        marcar(false);
+        armar();
+    }
+
+    // 1) Al abrir la página
+    if (!haySesion()) {
+        try { localStorage.removeItem('sbSesion'); } catch (e) { }
+        irAlInicio();                     // sin sesión: al inicio
+    } else if (vencida()) {
+        cerrar();                         // sesión vencida: cerrar y al inicio
+    } else {
+        marcar(true);
+        armar();
+    }
+
+    // 2) Al volver a la pestaña o a la app (celular, bfcache, cambio de pestaña)
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) revisar(); });
+    window.addEventListener('pageshow', revisar);
+    window.addEventListener('focus', revisar);
+
+    // 3) Cualquier interacción renueva el tiempo
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'touchmove', 'scroll', 'click']
+        .forEach(function (ev) { document.addEventListener(ev, actividad, { passive: true, capture: true }); });
+
+    // 4) Si inicia sesión (index.html), arrancar el contador
+    window.addEventListener('storage', function (e) { if (e.key === 'usuarioActual') { e.newValue ? (marcar(true), armar()) : cerrar(); } });
+    window.__marcarActividad = function () { marcar(true); armar(); };
 })();
 
 // Usuario "voces": en el menú solo ve EDL y Registro de Notas + Cerrar Sesión.
@@ -176,4 +229,73 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('cfgRecargar').onclick = function () { location.reload(); };
         document.getElementById('cfgSalir').onclick = function () { Auth.cerrarSesion(); };
     });
+});
+
+
+// ══════════════ Módulos apagados por el momento ══════════════
+// Para volver a activar un módulo, quítalo de esta lista (los archivos y los datos siguen intactos).
+var MODULOS_APAGADOS = {
+    'kids.html': ['nav-kids', 'opt-kids'],
+    'lideres.html': ['nav-lideres', 'opt-lideres'],
+    'predicadores.html': ['nav-anfitriones', 'opt-anfitriones', 'opt-predicadores'],
+    'creativos.html': ['nav-creativos', 'opt-creativos'],
+    'importar-kids-maestros.html': [],
+    'importar-maestros.html': []
+};
+(function () {
+    var pagina = (location.pathname || '').split('/').pop();
+    if (Object.prototype.hasOwnProperty.call(MODULOS_APAGADOS, pagina)) {
+        location.replace('dashboard.html');
+        return;
+    }
+    function ocultar() {
+        Object.keys(MODULOS_APAGADOS).forEach(function (k) {
+            MODULOS_APAGADOS[k].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+        });
+    }
+    document.addEventListener('DOMContentLoaded', ocultar);
+    if (document.readyState !== 'loading') ocultar();
+})();
+
+
+// ══════════════ Enlace "Eventos" en el menú del administrador ══════════════
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        var u = Auth.getUsuario();
+        if (!u || u.rol !== 'admin') return;
+        if (document.getElementById('nav-eventos')) return;
+        var dash = document.getElementById('nav-dashboard');
+        if (!dash || !dash.parentNode) return;
+        var a = document.createElement('a');
+        a.href = 'eventos.html'; a.className = 'nav-link'; a.id = 'nav-eventos';
+        a.innerHTML = '<span class="nav-icon"><i data-lucide="calendar-days"></i></span><span>Eventos</span>';
+        dash.parentNode.insertBefore(a, dash.nextSibling);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    } catch (e) { }
+});
+
+
+// ══════════════ Enlace "Editor de la web" en el menú del administrador ══════════════
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        var u = Auth.getUsuario();
+        if (!u || u.rol !== 'admin') return;
+        if (document.getElementById('nav-editor')) return;
+        var ref = document.getElementById('nav-eventos') || document.getElementById('nav-dashboard');
+        if (!ref || !ref.parentNode) return;
+        var a = document.createElement('a');
+        a.href = 'editor-web.html'; a.className = 'nav-link'; a.id = 'nav-editor';
+        a.innerHTML = '<span class="nav-icon"><i data-lucide="layout-template"></i></span><span>Editor de la web</span>';
+        ref.parentNode.insertBefore(a, ref.nextSibling);
+        if (!document.getElementById('nav-libreria')) {
+            var l = document.createElement('a');
+            l.href = 'libreria-admin.html'; l.className = 'nav-link'; l.id = 'nav-libreria';
+            l.innerHTML = '<span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Librería</span>';
+            a.parentNode.insertBefore(l, a.nextSibling);
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    } catch (e) { }
 });

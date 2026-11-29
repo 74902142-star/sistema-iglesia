@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
+    <link rel="shortcut icon" href="favicon.ico?v=2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Editor de la web | Agua Viva Huancayo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=12">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="theme.css?v=16">
+    <script src="auth.js?v=13"></script>
+    <script src="av-api.js?v=2"></script>
+    <script src="sitio-bloques.js?v=1"></script>
+    <style>
+        .ev-tabla td, .ev-tabla th { white-space: nowrap; }
+        .ev-estado { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .ev-estado.abierto { background: #d9f5ea; color: #0c6b4a; }
+        .ev-estado.cerrado { background: #e8edf5; color: #55688a; }
+        .ev-acciones { display: flex; gap: 8px; }
+        .ev-vacio { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+        .ev-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+        .ev-form-grid .ancho { grid-column: 1 / -1; }
+        .ev-form-grid label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1b335f; }
+        .ev-form-grid small { display: block; margin-top: 4px; color: #6b7c99; font-size: 12px; }
+        .ev-check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #d3e0ef; border-radius: 12px; background: #f5f9fd; font-weight: 700; color: #1b335f; }
+        .ev-check input { width: 20px; height: 20px; }
+        .ev-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px; }
+        @media (max-width: 640px) { .ev-form-grid { grid-template-columns: 1fr; } }
+            .ed-zona { margin-bottom: 22px; padding: 20px; }
+        .ed-zona h3 { font-size: 17px; font-weight: 800; color: var(--brand-blue); margin-bottom: 4px; }
+        .ed-zona > p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; }
+        .ed-bloque { border: 1.5px solid #d3e0ef; border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #fff; }
+        .ed-bloque.oculto { opacity: .55; }
+        .ed-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .ed-cab b { font-size: 13px; color: #1b335f; }
+        .ed-botones { display: flex; gap: 6px; flex-wrap: wrap; }
+        .ed-botones .btn { padding: 6px 10px; font-size: 13px; }
+        .ed-bloque label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: #1b335f; }
+        .ed-miniaturas { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+        .ed-miniaturas div { position: relative; }
+        .ed-miniaturas img { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; display: block; }
+        .ed-miniaturas button { position: absolute; top: 3px; right: 3px; border: 0; border-radius: 50%; width: 22px; height: 22px; background: rgba(16,29,54,.8); color: #fff; cursor: pointer; line-height: 1; }
+        .ed-agregar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .ed-prev { margin-top: 16px; border-top: 1.5px dashed #d3e0ef; padding-top: 14px; }
+        .ed-prev > span { display: block; font-size: 12px; font-weight: 700; color: #6b7c99; margin-bottom: 10px; }
+        .ed-prev .b-zona { --suave: #55688a; }
+        .ed-prev h2.titulo { font-size: 1.7rem; line-height: 1.15; color: #1b335f; font-weight: 700; }
+        .ed-prev .boton { display: inline-block; padding: 10px 20px; border-radius: 999px; font-weight: 800; background: linear-gradient(135deg,#4fc3f0,#46d1ab); color: #10264a; text-decoration: none; }
+    </style>
+</head>
+
+<body>
+    <button class="sidebar-mobile-toggle" id="sidebarMobileToggle">☰</button>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="logo.png" alt="Logo" class="sidebar-logo-img" />
+                    <div class="logo-text">
+                        <h2>Agua Viva</h2>
+                        <p>Administración</p>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose">&times;</button>
+            </div>
+            <div class="nav-section-content">
+                <a href="dashboard.html" class="nav-link" id="nav-dashboard"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span><span>Dashboard</span></a>
+                <a href="eventos.html" class="nav-link" id="nav-eventos"><span class="nav-icon"><i data-lucide="calendar-days"></i></span><span>Eventos</span></a>
+                <a href="editor-web.html" class="nav-link active" id="nav-editor"><span class="nav-icon"><i data-lucide="layout-template"></i></span><span>Editor de la web</span></a>
+                <a href="ingreso.html" class="nav-link" id="nav-registro"><span class="nav-icon"><i data-lucide="clipboard-list"></i></span><span>Registro de servicio</span></a>
+                <a href="edl.html" class="nav-link" id="nav-edl"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>EDL</span></a>
+                <a href="notas.html" class="nav-link" id="nav-notas"><span class="nav-icon"><i data-lucide="clipboard-check"></i></span><span>Registro de Notas</span></a>
+                <a href="aula-admin.html" class="nav-link" id="nav-aula"><span class="nav-icon"><i data-lucide="book-open"></i></span><span>Aula Virtual</span></a>
+            </div>
+            <div class="nav-section-content" style="margin-top: auto;">
+                <a href="#" class="nav-link" id="nav-config"><span class="nav-icon"><i data-lucide="settings"></i></span><span>Configuración</span></a>
+                <a href="#" class="nav-link" onclick="Auth.cerrarSesion(); return false;"><span class="nav-icon"><i data-lucide="log-out"></i></span><span>Cerrar Sesión</span></a>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <div class="main-content">
+            <div class="header">
+                <div class="header-left">
+                    <div class="header-title">Editor de la web</div>
+                </div>
+                <div class="header-right">
+                    <div class="user-area">
+                        <div class="user-info">
+                            <div class="user-name" id="userName">Cargando...</div>
+                            <div class="user-role" id="userRole"></div>
+                        </div>
+                        <div class="user-avatar" id="userAvatar">A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px; flex-wrap:wrap;">
+                    <div>
+                        <h3 style="font-size:18px; font-weight:800; color:var(--brand-blue); margin-bottom:6px;">Contenido de la web pública</h3>
+                        <p style="font-size:14px; color:var(--text-muted);">Agrega títulos, textos, fotos, galerías y botones en cada zona. Los cambios se guardan solos y se ven al instante en el sitio. Las sedes, los cursos y los eventos se editan en sus propias pantallas.</p>
+                    </div>
+                    <a class="btn btn-secondary" href="index.html#inicio" target="_blank" rel="noopener">Ver el sitio</a>
+                </div>
+                <div id="edZonas"><div class="ev-vacio">Cargando…</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const usuario = Auth.getUsuario();
+        if (!usuario || usuario.rol !== 'admin') { location.replace('dashboard.html'); }
+        document.getElementById('userName').innerText = usuario ? usuario.nombre : '';
+        document.getElementById('userRole').innerText = 'ADMIN';
+        document.getElementById('userAvatar').innerText = ((usuario && usuario.nombre) || 'A').charAt(0).toUpperCase();
+
+        const ZONAS = [
+            ['inicio-arriba', 'Inicio · antes de las sedes', 'Aparece en la pestaña Inicio, justo debajo de la portada.'],
+            ['inicio-abajo', 'Inicio · después de las sedes', 'Aparece al final de Inicio. Ideal para fotos de las reuniones.'],
+            ['escuela-abajo', 'Escuela de Liderazgo · al final', 'Aparece debajo de la lista de cursos. Ideal para fotos de la escuela.'],
+            ['eventos-abajo', 'Eventos · al final', 'Aparece debajo de la lista de eventos.']
+        ];
+        const TIPOS = { titulo: 'Título', texto: 'Texto', imagen: 'Imagen', galeria: 'Galería de fotos', boton: 'Botón' };
+        let bloques = [];
+
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function toast(msg, tipo) {
+            const t = document.createElement('div');
+            t.className = 'toast toast-' + (tipo || 'success'); t.innerText = msg; document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 2500);
+        }
+        const de = z => bloques.filter(b => b.zona === z).sort((a, b) => a.orden - b.orden);
+        const por = id => bloques.find(b => b.id === id);
+
+        async function cargar() {
+            try { bloques = await AV.listar('sitio_bloques', 'select=*&order=orden.asc,creado.asc'); }
+            catch (e) { document.getElementById('edZonas').innerHTML = '<div class="ev-vacio">No se pudo cargar. ' + esc(e.message) + '</div>'; return; }
+            dibujar();
+        }
+        function campos(b) {
+            const d = b.datos || {};
+            if (b.tipo === 'titulo') return '<label>Texto del título</label><input class="form-control" value="' + esc(d.texto) + '" onchange="cambiar(\'' + b.id + '\',{texto:this.value.trim()})">';
+            if (b.tipo === 'texto') return '<label>Texto (deja una línea en blanco para separar párrafos)</label><textarea class="form-control" rows="4" onchange="cambiar(\'' + b.id + '\',{texto:this.value.trim()})">' + esc(d.texto) + '</textarea>';
+            if (b.tipo === 'imagen') return (d.url ? '<div class="ed-miniaturas"><div><img src="' + esc(d.url) + '" alt=""></div></div>' : '') +
+                '<label>' + (d.url ? 'Cambiar imagen' : 'Subir imagen') + '</label><input type="file" accept="image/*" onchange="subirUna(\'' + b.id + '\',this)">' +
+                '<label>Pie de foto (opcional)</label><input class="form-control" value="' + esc(d.pie) + '" onchange="cambiar(\'' + b.id + '\',{pie:this.value.trim()})">';
+            if (b.tipo === 'galeria') return '<div class="ed-miniaturas">' + (d.urls || []).map((u, k) => '<div><img src="' + esc(u) + '" alt=""><button title="Quitar" onclick="quitarFoto(\'' + b.id + '\',' + k + ')">&times;</button></div>').join('') + '</div>' +
+                '<label>Agregar fotos (puedes elegir varias)</label><input type="file" accept="image/*" multiple onchange="subirVarias(\'' + b.id + '\',this)">';
+            if (b.tipo === 'boton') return '<label>Texto del botón</label><input class="form-control" value="' + esc(d.texto) + '" onchange="cambiar(\'' + b.id + '\',{texto:this.value.trim()})">' +
+                '<label>Enlace (una sección como #escuela, #eventos, o una dirección https://…)</label><input class="form-control" value="' + esc(d.enlace) + '" onchange="cambiar(\'' + b.id + '\',{enlace:this.value.trim()})">';
+            return '';
+        }
+        function dibujar() {
+            document.getElementById('edZonas').innerHTML = ZONAS.map(function (z) {
+                const lista = de(z[0]);
+                return '<div class="section-card ed-zona"><h3>' + z[1] + '</h3><p>' + z[2] + '</p>' +
+                    (lista.length ? lista.map(function (b, k) {
+                        return '<div class="ed-bloque' + (b.visible ? '' : ' oculto') + '"><div class="ed-cab"><b>' + TIPOS[b.tipo] + (b.visible ? '' : ' (oculto)') + '</b><div class="ed-botones">' +
+                            '<button class="btn btn-secondary" ' + (k === 0 ? 'disabled' : '') + ' onclick="mover(\'' + b.id + '\',-1)" title="Subir">Subir</button>' +
+                            '<button class="btn btn-secondary" ' + (k === lista.length - 1 ? 'disabled' : '') + ' onclick="mover(\'' + b.id + '\',1)" title="Bajar">Bajar</button>' +
+                            '<button class="btn btn-secondary" onclick="alternar(\'' + b.id + '\')">' + (b.visible ? 'Ocultar' : 'Mostrar') + '</button>' +
+                            '<button class="btn btn-secondary" onclick="borrar(\'' + b.id + '\')">Eliminar</button></div></div>' + campos(b) + '</div>';
+                    }).join('') : '<p style="margin-bottom:10px;">Esta zona aún no tiene contenido propio. Agrega el primer bloque.</p>') +
+                    '<div class="ed-agregar">' + Object.keys(TIPOS).map(t => '<button class="btn btn-primary" onclick="agregar(\'' + z[0] + '\',\'' + t + '\')">+ ' + TIPOS[t] + '</button>').join('') + '</div>' +
+                    (lista.some(b => b.visible) ? '<div class="ed-prev"><span>Vista previa</span><div class="b-zona">' + Sitio.html(lista.filter(b => b.visible)) + '</div></div>' : '') + '</div>';
+            }).join('');
+        }
+        async function guardar(id, cambios) {
+            try { await AV.actualizar('sitio_bloques', 'id=eq.' + id, cambios); Object.assign(por(id), cambios); toast('Guardado'); return true; }
+            catch (e) { toast(e.message, 'error'); return false; }
+        }
+        async function cambiar(id, datos) { const b = por(id); if (await guardar(id, { datos: Object.assign({}, b.datos, datos) })) dibujar(); }
+        async function alternar(id) { if (await guardar(id, { visible: !por(id).visible })) dibujar(); }
+        async function mover(id, dir) {
+            const b = por(id), lista = de(b.zona), k = lista.findIndex(x => x.id === id), o = lista[k + dir];
+            if (!o) return;
+            lista.splice(k, 1); lista.splice(k + dir, 0, b);
+            try {
+                for (let n = 0; n < lista.length; n++) if (lista[n].orden !== n + 1) { await AV.actualizar('sitio_bloques', 'id=eq.' + lista[n].id, { orden: n + 1 }); lista[n].orden = n + 1; }
+            } catch (e) { toast(e.message, 'error'); }
+            dibujar();
+        }
+        async function agregar(zona, tipo) {
+            const lista = de(zona), datos = tipo === 'galeria' ? { urls: [] } : {};
+            try {
+                const n = await AV.crear('sitio_bloques', { zona: zona, tipo: tipo, datos: datos, orden: lista.length + 1, visible: true });
+                bloques.push(n[0]); dibujar();
+            } catch (e) { toast(e.message, 'error'); }
+        }
+        async function borrar(id) {
+            if (!confirm('¿Eliminar este bloque? No se puede deshacer.')) return;
+            try { await AV.borrar('sitio_bloques', 'id=eq.' + id); bloques = bloques.filter(b => b.id !== id); dibujar(); toast('Eliminado'); }
+            catch (e) { toast(e.message, 'error'); }
+        }
+        async function subirUna(id, inp) {
+            const f = inp.files[0]; if (!f) return;
+            try { const u = await AV.subirImagenSitio(f); await cambiar(id, { url: u }); } catch (e) { toast(e.message, 'error'); }
+        }
+        async function subirVarias(id, inp) {
+            const fs = Array.from(inp.files); if (!fs.length) return;
+            try {
+                const nuevas = []; for (const f of fs) nuevas.push(await AV.subirImagenSitio(f));
+                await cambiar(id, { urls: ((por(id).datos || {}).urls || []).concat(nuevas) });
+            } catch (e) { toast(e.message, 'error'); }
+        }
+        async function quitarFoto(id, k) { const u = ((por(id).datos || {}).urls || []).slice(); u.splice(k, 1); await cambiar(id, { urls: u }); }
+
+        (function () {
+            const sb = document.getElementById('sidebar'), ov = document.getElementById('sidebarOverlay'), tg = document.getElementById('sidebarMobileToggle'), cl = document.getElementById('sidebarClose');
+            if (tg) tg.addEventListener('click', function () { sb.classList.add('active'); ov.classList.add('active'); });
+            if (cl) cl.addEventListener('click', function () { sb.classList.remove('active'); ov.classList.remove('active'); });
+            if (ov) ov.addEventListener('click', function () { sb.classList.remove('active'); ov.classList.remove('active'); });
+        })();
+        document.addEventListener('DOMContentLoaded', function () { if (typeof lucide !== 'undefined') lucide.createIcons(); cargar(); });
+    </script>
+</body>
+
+</html>
