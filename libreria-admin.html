@@ -8,12 +8,12 @@
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
     <link rel="shortcut icon" href="favicon.ico?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Librería | Agua Viva Huancayo</title>
+    <title>Merch | Agua Viva Huancayo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=12">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="theme.css?v=16">
-    <script src="auth.js?v=14"></script>
+    <script src="auth.js?v=15"></script>
     <script src="av-api.js?v=2"></script>
         <style>
         .li-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 16px; }
@@ -58,7 +58,7 @@
                 <a href="dashboard.html" class="nav-link" id="nav-dashboard"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span><span>Dashboard</span></a>
                 <a href="eventos.html" class="nav-link" id="nav-eventos"><span class="nav-icon"><i data-lucide="calendar-days"></i></span><span>Eventos</span></a>
                 <a href="editor-web.html" class="nav-link" id="nav-editor"><span class="nav-icon"><i data-lucide="layout-template"></i></span><span>Editor de la web</span></a>
-                <a href="libreria-admin.html" class="nav-link active" id="nav-libreria"><span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Librería</span></a>
+                <a href="libreria-admin.html" class="nav-link active" id="nav-libreria"><span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Merch</span></a>
                 <a href="ingreso.html" class="nav-link" id="nav-registro"><span class="nav-icon"><i data-lucide="clipboard-list"></i></span><span>Registro de servicio</span></a>
                 <a href="edl.html" class="nav-link" id="nav-edl"><span class="nav-icon"><i data-lucide="graduation-cap"></i></span><span>EDL</span></a>
                 <a href="notas.html" class="nav-link" id="nav-notas"><span class="nav-icon"><i data-lucide="clipboard-check"></i></span><span>Registro de Notas</span></a>
@@ -73,7 +73,7 @@
 
         
         <div class="main-content">
-            <div class="header"><div class="header-left"><div class="header-title">Librería</div></div>
+            <div class="header"><div class="header-left"><div class="header-title">Merch</div></div>
                 <div class="header-right"><div class="user-area"><div class="user-info"><div class="user-name" id="userName">Cargando...</div><div class="user-role" id="userRole"></div></div><div class="user-avatar" id="userAvatar">A</div></div></div></div>
             <div class="container">
                 <div class="section-card" style="padding:24px;margin-bottom:22px">
@@ -81,7 +81,7 @@
                     <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Cada producto de la web tendrá el botón "Pedir por WhatsApp" solo cuando guardes un número. El mensaje ya lleva el nombre y el precio.</p>
                     <div class="li-form">
                         <div><label>WhatsApp para pedidos (9 dígitos)</label><input class="form-control" id="cfgWhatsapp" inputmode="numeric" maxlength="9" placeholder="Ej.: 9XXXXXXXX"></div>
-                        <div><label>Indicaciones de entrega y pago (opcional)</label><input class="form-control" id="cfgIndicaciones" maxlength="200"><small>Se muestra al final de la Librería.</small></div>
+                        <div><label>Indicaciones de entrega y pago (opcional)</label><input class="form-control" id="cfgIndicaciones" maxlength="200"><small>Se muestra al final de la Merch.</small></div>
                     </div>
                     <div class="li-pie"><button class="btn btn-primary" id="btnConfig">Guardar contacto</button></div>
                 </div>
@@ -90,6 +90,7 @@
                     <div class="li-form">
                         <div><label>Nombre</label><input class="form-control" id="pNombre" maxlength="80"></div>
                         <div><label>Precio (S/)</label><input class="form-control" id="pPrecio" inputmode="decimal"></div>
+                        <div><label>Precio del polo (S/), opcional</label><input class="form-control" id="pPolo" inputmode="decimal" placeholder="Si lo hay, el de arriba es la polera"></div>
                         <div><label>Categoría</label><input class="form-control" id="pCategoria" list="listaCat" maxlength="40"><datalist id="listaCat"></datalist><small>Ej.: Polos, Libros, Accesorios. Sirve para filtrar en la web.</small></div>
                         <div><label>Evento o procedencia</label><input class="form-control" id="pOrigen" maxlength="60"><small>Ej.: Reset de Hombres 2025 (opcional).</small></div>
                         <div class="ancho"><label>Descripción</label><textarea class="form-control" id="pDesc" rows="3" maxlength="400"></textarea></div>
@@ -142,7 +143,7 @@
         };
         function limpiar() {
             editando = null; fotos = [];
-            ['pNombre', 'pPrecio', 'pCategoria', 'pOrigen', 'pDesc'].forEach(i => $(i).value = '');
+            ['pNombre', 'pPrecio', 'pPolo', 'pCategoria', 'pOrigen', 'pDesc'].forEach(i => $(i).value = '');
             $('pAgotado').checked = false; $('pVisible').checked = true; dibujarFotos();
             $('formTitulo').innerText = 'Agregar producto'; $('btnCancelar').style.display = 'none';
         }
@@ -151,7 +152,8 @@
             const nombre = $('pNombre').value.trim(), precio = parseFloat($('pPrecio').value.replace(',', '.'));
             if (!nombre) return toast('Escribe el nombre del producto.', 'error');
             if (!(precio >= 0)) return toast('Escribe un precio válido.', 'error');
-            const d = { nombre, precio, categoria: $('pCategoria').value.trim() || null, origen: $('pOrigen').value.trim() || null, descripcion: $('pDesc').value.trim() || null, fotos, agotado: $('pAgotado').checked, visible: $('pVisible').checked };
+            const polo = parseFloat($('pPolo').value.replace(',', '.'));
+            const d = { nombre, precio, precio_polo: polo >= 0 ? polo : null, categoria: $('pCategoria').value.trim() || null, origen: $('pOrigen').value.trim() || null, descripcion: $('pDesc').value.trim() || null, fotos, agotado: $('pAgotado').checked, visible: $('pVisible').checked };
             try {
                 if (editando) await AV.actualizar('libreria_productos', 'id=eq.' + editando, d);
                 else { d.orden = productos.length + 1; await AV.crear('libreria_productos', d); }
@@ -170,7 +172,7 @@
         function editar(id) {
             const p = productos.find(x => x.id === id); if (!p) return;
             editando = id; fotos = (p.fotos || []).slice();
-            $('pNombre').value = p.nombre; $('pPrecio').value = p.precio; $('pCategoria').value = p.categoria || ''; $('pOrigen').value = p.origen || ''; $('pDesc').value = p.descripcion || '';
+            $('pNombre').value = p.nombre; $('pPrecio').value = p.precio; $('pPolo').value = p.precio_polo != null ? p.precio_polo : ''; $('pCategoria').value = p.categoria || ''; $('pOrigen').value = p.origen || ''; $('pDesc').value = p.descripcion || '';
             $('pAgotado').checked = p.agotado; $('pVisible').checked = p.visible; dibujarFotos();
             $('formTitulo').innerText = 'Editar producto'; $('btnCancelar').style.display = ''; window.scrollTo({ top: 0, behavior: 'smooth' });
         }

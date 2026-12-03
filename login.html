@@ -311,13 +311,12 @@
         .hero .acceso .input-icon { color: #cfe0f7; }
         .hero .acceso .divider::before, .hero .acceso .divider::after { background: rgba(255,255,255,.28); }
         .hero .acceso .btn, .hero .acceso .btn-guest {
-            background: linear-gradient(135deg, #4fc3f0 0%, #46d1ab 100%); color: #10264a;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 12px 26px -10px rgba(70,209,171,.7);
+            background: #4fc3f0; color: #10264a; box-shadow: none;
         }
-        .hero .acceso .btn:hover, .hero .acceso .btn-guest:hover { background: linear-gradient(135deg, #67cff6 0%, #5adcb9 100%); }
+        .hero .acceso .btn:hover, .hero .acceso .btn-guest:hover { background: #7ad3f6; }
         .hero .acceso .btn-link-admin { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.34); color: #fff; }
         .hero .acceso .btn-link-admin:hover { background: rgba(255,255,255,.2); border-color: #fff; }
-        .escuela .cta { background: linear-gradient(135deg, #4fc3f0, #46d1ab); color: #10264a; }
+        .escuela .cta { background: #4fc3f0; color: #10264a; }
         .top a.entrar { display: none; }
 
         /* ══ Acceso dividido e interactivo (el velo con el logo se desliza) ══ */
@@ -340,10 +339,9 @@
         .hero .acceso.split .input:-webkit-autofill { -webkit-text-fill-color: #101d36; box-shadow: 0 0 0 100px #f1f6fc inset; }
         .hero .acceso.split .input-icon { color: #55688a; }
         .hero .acceso.split .btn, .hero .acceso.split .btn-guest {
-            background: linear-gradient(135deg, #2a4f8f 0%, #2f86c4 100%); color: #fff;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 26px -12px rgba(42,79,143,.85);
+            background: #2a4f8f; color: #fff; box-shadow: none;
         }
-        .hero .acceso.split .btn:hover, .hero .acceso.split .btn-guest:hover { background: linear-gradient(135deg, #24457f 0%, #2a78b3 100%); }
+        .hero .acceso.split .btn:hover, .hero .acceso.split .btn-guest:hover { background: #1f4177; }
         .hero .acceso.split .btn:disabled { opacity: .55; }
         .campo-error { display: none; margin-top: 8px; font-size: 13.5px; font-weight: 600; color: #b3261e; }
         .campo-error.visible { display: block; animation: sacude .35s; }
@@ -421,12 +419,13 @@
         .nav .marca { flex: none; border-radius: 12px; }
         .nav .marca img { width: 40px; height: 40px; transition: width .35s var(--ease), height .35s var(--ease); }
         .nav.solid .marca img { width: 34px; height: 34px; }
-        .nav .marca span { font-size: 16.5px; letter-spacing: -.01em; }
+        .nav .marca img.marca-h { width: auto; height: 38px; border-radius: 0; box-shadow: none; object-fit: contain; filter: invert(1); transition: height .35s var(--ease); }
+        .nav.solid .marca img.marca-h { height: 32px; }
         .nav-links { position: relative; display: flex; gap: 2px; margin-left: auto; padding-bottom: 8px; }
         .nav-links a { color: #bcd1ee; text-decoration: none; font-weight: 600; font-size: 15px; padding: 9px 14px; border-radius: 10px; transition: color .2s; white-space: nowrap; }
         .nav-links a:hover { color: #fff; }
         .nav-links a.activa { color: #fff; }
-        /* Sobre cabeceras claras (Escuela, Eventos, Librería, Aula) la barra transparente usa tinta oscura */
+        /* Sobre cabeceras claras (Escuela, Eventos, Merch, Aula) la barra transparente usa tinta oscura */
         .nav.claro:not(.solid) .marca span { color: var(--lago); }
         .nav.claro:not(.solid) .nav-links a { color: #3b4f73; }
         .nav.claro:not(.solid) .nav-links a:hover, .nav.claro:not(.solid) .nav-links a.activa { color: var(--lago); }
@@ -435,14 +434,51 @@
             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0 6 3 T12 3' fill='none' stroke='%234fc3f0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 12px 6px;
             transition: transform .5s var(--ease), width .5s var(--ease), opacity .2s; }
         .nav-entrar { display: inline-flex; align-items: center; gap: 8px; flex: none; height: 42px; color: #0d2447; text-decoration: none; font-weight: 800; font-size: 14.5px; padding: 0 18px; border-radius: 999px;
-            background: linear-gradient(135deg, #6fd2f5, #46d1ab); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 22px -12px rgba(70,209,171,.95);
+            background: var(--agua); box-shadow: 0 10px 22px -14px rgba(79,195,240,.9);
             transition: transform .2s var(--ease), box-shadow .2s, background-color .2s; }
-        .nav-entrar:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 14px 26px -12px rgba(70,209,171,1); }
+        .nav-entrar:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -12px rgba(79,195,240,1); }
         .nav-entrar:active { transform: translateY(0) scale(.98); }
         .nav-entrar.activa { color: #0d2447; background: #fff; }
         .nav a:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) { .nav, .nav .marca img, .nav-ola, .nav-entrar { transition: none; } }
 
+        /* Portada: una sola palabra enorme, el logo encima, luz de estudio, datos en las esquinas, barra de vidrio y un solo movimiento */
+        .portada.ph { min-height: 100vh; min-height: 100svh; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(70% 55% at 50% 38%, rgba(79,195,240,.30), transparent 70%), radial-gradient(120% 80% at 50% 120%, #0b1a38, transparent 70%), var(--lago); }
+        .ph-luz { position: absolute; inset: 0; background: radial-gradient(38% 30% at 50% 6%, rgba(255,255,255,.22), transparent 70%); pointer-events: none; }
+        .ph-dato { position: absolute; z-index: 3; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: #b7cdee; }
+        .ph-bi { bottom: clamp(96px, 11vw, 150px); left: clamp(20px, 4vw, 48px); } .ph-bd { bottom: clamp(96px, 11vw, 150px); right: clamp(20px, 4vw, 48px); }
+        .ph-centro { --d: min(12vw, 184px); position: relative; z-index: 2; width: 100%; display: grid; place-items: center; margin-top: -4vh; }
+        .portada .ph-palabra { max-width: none; text-wrap: nowrap; font-family: var(--display); font-weight: 900; text-transform: uppercase; color: #fff; line-height: .9; letter-spacing: -.04em; display: grid; grid-template-columns: 1fr var(--d) 1fr; column-gap: calc(var(--d) * .22); white-space: nowrap; font-size: min(13.4vw, 210px); text-shadow: 0 6px 60px rgba(4,12,32,.45); }
+        .ph-palabra span:first-child { text-align: right; } .ph-palabra span:last-child { grid-column: 3; text-align: left; }
+        .ph-logo { position: absolute; left: 50%; top: 50%; width: var(--d); aspect-ratio: 1; margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); z-index: 2; animation: ph-flota 7s ease-in-out infinite; }
+        .ph-logo img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; transform: scale(1.02); box-shadow: 0 30px 60px -18px rgba(2,8,24,.75), 0 0 0 1px rgba(255,255,255,.35), 0 0 90px rgba(79,195,240,.45); }
+        .ph-sombra { position: absolute; left: 12%; right: 12%; bottom: -42%; height: 14%; border-radius: 50%; background: rgba(2,8,24,.55); filter: blur(14px); z-index: -1; }
+        @keyframes ph-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+        .ph-lema { position: relative; z-index: 3; margin-top: clamp(36px, 7vh, 70px); max-width: 34ch; text-align: center; font-size: clamp(1.05rem, 1.7vw, 1.3rem); color: #dbe8fa; padding: 0 20px; }
+        .ph-vidrio { position: relative; z-index: 3; margin-top: 26px; display: inline-flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28);
+            -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 20px 40px -24px rgba(2,8,24,.9); }
+        .ph-vidrio a { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15px; color: #fff; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
+        .ph-vidrio a:hover { background: rgba(255,255,255,.18); }
+        .ph-vidrio a.prim { background: #fff; color: var(--lago); } .ph-vidrio a.prim:hover { background: var(--espuma); }
+        .ph-vidrio a:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
+        .portada.ph .olas { z-index: 1; }
+                @media (max-width: 700px) {
+            .portada .ph-palabra { font-size: 13.6vw; } .ph-centro { --d: 15vw; }
+            .ph-bi { display: none; } .ph-bd { display: none; }
+            .ph-vidrio { flex-direction: column; border-radius: 26px; width: min(300px, 86vw); } .ph-vidrio a { justify-content: center; }
+        }
+        @media (prefers-reduced-motion: reduce) { .ph-logo { animation: none; } }
+        /* Cabeceras de las páginas internas: mismo fondo y luz que la portada */
+        .cabecera-vista { position: relative; overflow: hidden; color: #fff; padding: clamp(150px, 21vh, 210px) clamp(20px, 5vw, 64px) clamp(110px, 12vw, 170px);
+            background: radial-gradient(60% 90% at 78% 0%, rgba(79,195,240,.34), transparent 70%), radial-gradient(90% 80% at 50% 130%, #0b1a38, transparent 70%), var(--lago); }
+        .cabecera-vista::before { content: ""; position: absolute; inset: 0; background: radial-gradient(34% 40% at 50% 0%, rgba(255,255,255,.18), transparent 70%); pointer-events: none; }
+        .cabecera-vista::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(50px, 8vw, 110px);
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 150' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C 180 20, 360 20, 540 70 S 900 120, 1080 70 S 1320 30, 1440 60 L1440 150 L0 150 Z' fill='%234fc3f0' opacity='.35'/%3E%3Cpath d='M0 95 C 200 55, 400 55, 600 95 S 1000 135, 1200 95 S 1380 70, 1440 85 L1440 150 L0 150 Z' fill='%232a4f8f' opacity='.55'/%3E%3Cpath d='M0 118 C 240 90, 480 90, 720 118 S 1200 146, 1440 112 L1440 150 L0 150 Z' fill='%23f5f9fd'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
+        #v-escuela .cabecera-vista { padding-bottom: clamp(40px, 6vw, 80px); background: var(--lago); } #v-escuela .cabecera-vista::after { display: none; }
+        .cabecera-vista .in { position: relative; z-index: 1; }
+        .cabecera-vista h1 { color: #fff; font-size: clamp(2.6rem, 7vw, 6rem); line-height: .98; letter-spacing: -.04em; max-width: 14ch; text-wrap: balance; }
+        .cabecera-vista .portada-l { color: #cfe0f6; max-width: 46ch; margin-top: 20px; }
         .vista { display: none; }
         .vista.activa { display: block; animation: fadeIn .35s ease; }
 
@@ -455,9 +491,9 @@
         .portada-b { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
         .portada .olas { position: absolute; z-index: 3; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(70px, 11vw, 150px); display: block; }
         .boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 999px; font-weight: 800; font-size: 15.5px; text-decoration: none; color: #0d2447;
-            background: linear-gradient(135deg, #6fd2f5, #46d1ab); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 14px 28px -14px rgba(70,209,171,.95);
+            background: var(--agua); box-shadow: 0 14px 28px -16px rgba(79,195,240,.9);
             transition: transform .2s var(--ease), box-shadow .2s, background-color .2s; }
-        .boton:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 18px 32px -14px rgba(70,209,171,1); }
+        .boton:hover { transform: translateY(-3px); box-shadow: 0 18px 32px -14px rgba(79,195,240,1); }
         .boton:active { transform: translateY(0) scale(.98); }
         .boton svg { transition: transform .25s var(--ease); }
         .boton:hover .lucide-arrow-right { transform: translateX(4px); } .boton:hover .lucide-arrow-down { transform: translateY(4px); }
@@ -465,26 +501,38 @@
         .boton.claro:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.7); box-shadow: none; }
         .boton:focus-visible, .btn:focus-visible, .btn-guest:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
 
-        .cabecera-vista { padding: clamp(120px, 16vh, 160px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 60px); background: linear-gradient(180deg, var(--espuma), var(--papel)); }
-        .cabecera-vista .in { max-width: 1240px; margin: 0 auto; }
-        .cabecera-vista .portada-k { color: var(--agua-d); }
-        .cabecera-vista h1 { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.05; letter-spacing: -.03em; color: var(--lago); }
-        .cabecera-vista .portada-l { color: var(--suave); }
-
         .dos { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); }
         .dos .intro { margin-top: 0; max-width: none; }
         .nota-ej { margin-top: 22px; font-size: 13px; color: #7d8fae; font-style: italic; }
 
-        .sedes-sec { background: var(--espuma); }
-        .sedes { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-        .sede { background: #fff; border: 1px solid var(--borde); border-radius: 18px; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 8px; transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
-        .sede:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -22px rgba(27,51,95,.5); }
-        .sede h3 { font-family: var(--display); font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; color: var(--lago); }
-        .sede-t { font-size: 14px; color: var(--suave); margin-top: -4px; }
-        .sede-h, .sede-d { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
-        .sede-h svg, .sede-d svg { flex: none; margin-top: 3px; color: var(--agua-d); }
-        .sede-m { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14.5px; color: var(--agua-d); text-decoration: none; }
-        .sede-m:hover { text-decoration: underline; text-underline-offset: 4px; }
+        /* Quiénes somos: una frase grande y el texto en columna angosta */
+        .quienes .in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: end; }
+        .q-frase { font-family: var(--display); font-weight: 900; font-size: clamp(2.4rem, 6vw, 5rem); line-height: .98; letter-spacing: -.04em; color: var(--lago); text-wrap: balance; }
+        .q-texto { display: grid; gap: 16px; } .q-texto p { color: var(--suave); font-size: 1.1rem; line-height: 1.65; }
+        @media (max-width: 900px) { .quienes .in { grid-template-columns: 1fr; } }
+        footer a { color: var(--lago); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+        #z-inicio-arriba .b-zona { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: clamp(28px, 6vw, 96px); row-gap: 16px; align-content: end; }
+        #z-inicio-arriba .b-zona h2.titulo { grid-column: 1; grid-row: 1 / span 8; max-width: 12ch; font-weight: 900; font-size: clamp(2.6rem, 6.4vw, 5.4rem); line-height: .96; letter-spacing: -.04em; color: var(--lago); align-self: center; }
+        #z-inicio-arriba .b-zona p.b-texto { grid-column: 2; margin-top: 0; max-width: 46ch; }
+        @media (max-width: 900px) { #z-inicio-arriba .b-zona { grid-template-columns: 1fr; } #z-inicio-arriba .b-zona h2.titulo, #z-inicio-arriba .b-zona p.b-texto { grid-column: 1; grid-row: auto; } }
+        /* Sedes: una fila por lugar, sin tarjetas */
+        .sedes-sec { background: var(--papel); }
+        .lugares { margin-top: 48px; border-top: 2px solid var(--lago); }
+        .lugar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.5fr); gap: 20px clamp(20px, 4vw, 56px); padding: 34px 0; border-bottom: 1px solid var(--borde); align-items: start; }
+        .lugar-n h3 { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 4vw, 3.4rem); line-height: .95; letter-spacing: -.035em; color: var(--lago); }
+        .lugar-n span { display: block; margin-top: 8px; font-weight: 600; color: var(--agua-d); }
+        .lugar-d p { color: var(--tinta); font-size: 1.02rem; max-width: 30ch; }
+        .lugar-d a { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 14.5px; color: var(--agua-d); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+        .lugar-d a:hover { color: var(--lago); }
+        .lugar-d a:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; border-radius: 4px; }
+        .lugar-r { list-style: none; display: grid; gap: 16px; }
+        .lugar-r li { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: baseline; padding-bottom: 16px; border-bottom: 1px dashed var(--borde); }
+        .lugar-r li:last-child { border-bottom: 0; padding-bottom: 0; }
+        .lugar-r b { font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--lago); }
+        .lugar-r .t { grid-column: 1; color: var(--suave); font-size: 14.5px; }
+        .lugar-r .h { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-weight: 600; color: var(--tinta); }
+        .lugar-r .h em { display: block; font-style: normal; font-size: 13px; font-weight: 800; color: var(--agua-d); }
+        @media (max-width: 900px) { .lugar { grid-template-columns: 1fr; gap: 14px; padding: 28px 0; } .lugar-d p { max-width: none; } }
 
         .galeria { margin-top: 30px; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 150px; gap: 14px; }
         .foto-ej { border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255,255,255,.85); font-size: 13px; font-weight: 600;
@@ -500,6 +548,76 @@
         .curso-p { color: var(--tinta); font-weight: 600; }
         .curso-p .rol { font-weight: 500; color: var(--suave); margin-right: 2px; }
         .curso-p .rol::after { content: ":"; }
+
+
+        .ruta-sec { padding-top: clamp(48px, 7vw, 96px); }
+        .ruta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+        .ruta-izq .titulo { font-size: clamp(1.9rem, 3.8vw, 3.1rem); line-height: 1.05; margin-bottom: 20px; }
+        .ruta-izq p { max-width: 46ch; color: var(--suave); font-size: 1.05rem; line-height: 1.65; }
+        .ruta-obj { margin: 22px 0; padding-left: 1.1em; max-width: 46ch; line-height: 1.55; color: var(--tinta); }
+        .ruta-obj li { margin-bottom: 6px; }
+        .ruta-izq .ruta-nota { font-size: .95rem; border-left: 3px solid var(--lago); padding-left: 14px; margin-top: 14px; color: var(--tinta); }
+        .ruta-p { border-top: 1px solid var(--borde); }
+        .ruta-p:last-child { border-bottom: 1px solid var(--borde); }
+        .ruta-p summary { list-style: none; cursor: pointer; display: flex; gap: 18px; align-items: baseline; padding: 20px 4px; }
+        .ruta-p summary::-webkit-details-marker { display: none; }
+        .ruta-n { font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--lago); min-width: 1.3em; }
+        .ruta-t { display: flex; flex-direction: column; gap: 4px; }
+        .ruta-t b { font-family: var(--display); font-size: 1.25rem; letter-spacing: -.02em; color: var(--tinta); }
+        .ruta-t em { font-style: normal; color: var(--suave); font-size: .95rem; line-height: 1.5; max-width: 52ch; }
+        .ruta-p summary:hover .ruta-t b { color: var(--lago); }
+        .ruta-p summary:focus-visible { outline: 2px solid var(--lago); outline-offset: 2px; }
+        .ruta-c { padding: 0 4px 22px 52px; }
+        .ruta-r { font-size: .92rem; color: var(--suave); margin-bottom: 10px; }
+        .ruta-r b { color: var(--tinta); }
+        .ruta-c ol { margin: 0; padding-left: 1.3em; line-height: 1.7; color: var(--tinta); columns: 2; column-gap: 28px; }
+        .ruta-c li { break-inside: avoid; }
+        .ruta-info { background: #eaf1fa; }
+        .ruta-info .titulo { color: var(--lago); }
+        .ruta-info-g { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
+        .ruta-info p { color: var(--suave); max-width: 50ch; line-height: 1.65; }
+        .informes { border-left: 3px solid var(--lago); padding-left: clamp(18px, 3vw, 36px); }
+        .informes h3 { font-size: 1rem; font-weight: 600; color: var(--suave); margin-bottom: 10px; }
+        .informes .inf-n { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.6rem); color: var(--tinta); letter-spacing: -.02em; line-height: 1.05; }
+        .informes .inf-t a { font-family: var(--display); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2rem); color: var(--lago); text-decoration: none; }
+        .informes .inf-t a:hover { text-decoration: underline; text-underline-offset: 5px; }
+        .informes .inf-s { margin-top: 4px; }
+        @media (max-width: 860px) { .ruta, .ruta-info-g { grid-template-columns: 1fr; } .ruta-c { padding-left: 4px; } .ruta-c ol { columns: 1; } }
+
+        .eh-acc { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; margin-top: 34px; }
+        .eh-tabs { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+        .eh-tabs button { font: inherit; font-weight: 700; font-size: 15px; color: #dbe8fa; background: none; border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer; transition: background-color .2s, color .2s; }
+        .eh-tabs button.on { background: #fff; color: var(--lago); }
+        .eh-tabs button:focus-visible { outline: 2px solid #4fc3f0; outline-offset: 2px; }
+        .eps[hidden] { display: none; }
+        .sem { margin-top: clamp(56px, 8vw, 110px); max-width: 860px; }
+        .sem .titulo { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+        .sem-i { color: var(--suave); margin: 10px 0 18px; }
+        .sem-l { margin: 0 0 30px; }
+        .sem-l > div { display: flex; justify-content: space-between; gap: 24px; padding: 16px 0; border-top: 1px solid var(--borde); }
+        .sem-l > div:last-child { border-bottom: 1px solid var(--borde); }
+        .sem-l dt { font-family: var(--display); font-weight: 700; font-size: 1.1rem; letter-spacing: -.01em; color: var(--tinta); }
+        .sem-l dd { margin: 0; color: var(--suave); text-align: right; max-width: 28ch; }
+        @media (max-width: 640px) { .sem-l > div { flex-direction: column; gap: 4px; } .sem-l dd { text-align: left; } .eh-tabs button { padding: 10px 14px; font-size: 14px; } }
+
+        #v-escuela .escuela { background: #eaf1fa; color: var(--tinta); }
+        #v-escuela .escuela::before { display: none; }
+        #v-escuela .escuela .titulo { color: var(--lago); }
+        #v-escuela .escuela p.intro { color: var(--suave); }
+        #v-escuela .dia, #v-escuela .dia:nth-child(n) { background: #fff; border: 1px solid var(--borde); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        #v-escuela .dia h3 { color: var(--lago); border-bottom-color: var(--borde); }
+        #v-escuela .dia li, #v-escuela .dia li b { color: var(--tinta); border-bottom-color: var(--borde); }
+        #v-escuela .dia .rango { color: var(--suave); }
+        #v-escuela #cursos { background: #fff; }
+
+        footer.pie { max-width: none; margin: 0; padding: clamp(48px, 7vw, 88px) clamp(20px, 5vw, 64px) 28px; display: block; background: var(--lago); color: #c3d6f1; font-size: 15px; }
+        .pie-in { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; align-items: flex-end; }
+        .pie-marca img { height: clamp(40px, 5vw, 56px); width: auto; filter: invert(1); display: block; }
+        .pie-marca p { margin-top: 16px; max-width: 28ch; color: #c3d6f1; line-height: 1.5; }
+        .pie-nav { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+        footer.pie a { color: #fff; font-weight: 600; text-decoration: none; }
+        footer.pie a:hover { text-decoration: underline; text-underline-offset: 5px; }
+        .pie-base { max-width: 1240px; margin: clamp(36px, 5vw, 64px) auto 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.18); display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: 13.5px; color: #9fb7da; }
 
         .vacio { text-align: center; max-width: 560px; margin: 0 auto; padding: 44px 28px; background: #fff; border: 1.5px dashed var(--borde); border-radius: 22px; color: var(--agua-d); }
         .vacio h2 { margin: 14px 0 8px; font-family: var(--display); font-weight: 800; font-size: 1.4rem; color: var(--lago); }
@@ -518,7 +636,7 @@
         .evento li svg { flex: none; margin-top: 3px; color: var(--agua-d); }
         .evento .precio { font-family: var(--display); font-weight: 900; font-size: 1.7rem; color: var(--lago); }
         .evento .boton { margin-top: auto; justify-content: center; }
-        /* Librería */
+        /* Merch */
         .lib-filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 26px; }
         .lib-filtros button { font: inherit; font-weight: 700; font-size: 14.5px; padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--borde); background: #fff; color: var(--lago); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
         .lib-filtros button:hover { border-color: var(--agua-d); }
@@ -526,7 +644,7 @@
         .lib-filtros button:focus-visible, .lib-pedir:focus-visible, .lib-mini:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
         .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
         .lib-item { background: #fff; border: 1px solid var(--borde); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 18px 40px -28px rgba(27,51,95,.5); }
-        .lib-foto { position: relative; aspect-ratio: 1 / 1; background: var(--espuma); }
+        .lib-foto { position: relative; aspect-ratio: 4 / 5; background: var(--espuma); }
         .lib-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .lib-sin { display: grid; place-items: center; height: 100%; color: var(--agua-d); }
         .lib-agotado { position: absolute; top: 12px; left: 12px; background: var(--tinta); color: #fff; font-weight: 800; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; }
@@ -539,7 +657,9 @@
         .lib-info h3 { font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1.15; color: var(--lago); }
         .lib-info p { color: var(--suave); font-size: 14.5px; }
         .lib-precio { font-family: var(--display); font-weight: 900; font-size: 1.5rem; color: var(--lago); margin-top: auto; padding-top: 8px; }
-        .lib-pedir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 12px 18px; border-radius: 999px; font-weight: 800; font-size: 15px; text-decoration: none; background: linear-gradient(135deg, var(--agua), var(--sol)); color: #10264a; }
+        .lib-precios { display: flex; gap: 22px; margin-top: auto; padding-top: 8px; font-family: var(--display); font-weight: 900; font-size: 1.5rem; color: var(--lago); }
+        .lib-precios small { display: block; font-family: var(--cuerpo); font-weight: 600; font-size: 12.5px; color: var(--suave); }
+        .lib-pedir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 12px 18px; border-radius: 999px; font-weight: 800; font-size: 15px; text-decoration: none; background: var(--agua); color: #10264a; }
         .lib-pedir:hover { filter: brightness(1.05); }
         .lib-nota { margin-top: 28px; max-width: 62ch; color: var(--suave); font-size: 14.5px; }
         #v-acceso .hero { min-height: 100vh; }
@@ -556,39 +676,41 @@
             .foto-ej.g1, .foto-ej.g2, .foto-ej.g3, .foto-ej.g4 { grid-column: span 1; grid-row: auto; }
             .foto-ej.g1 { grid-column: span 2; }
         }
-        @media (max-width: 420px) { .nav .marca span { font-size: 14.5px; } .nav-entrar span { display: none; } .nav-entrar { padding: 10px 12px; } }
+        @media (max-width: 420px) { .nav .marca img.marca-h { height: 32px; } .nav-entrar { padding: 0 14px; font-size: 14px; } }
     </style>
 </head>
 
 <body>
     <header class="nav" id="nav">
         <a class="marca" href="#inicio" aria-label="Agua Viva Huancayo, ir al inicio">
-            <img src="logo.png" alt="Logo de Agua Viva" />
-            <span>Agua Viva Huancayo</span>
+            <img class="marca-h" src="logo-horizontal.png" alt="Agua Viva Huancayo" />
         </a>
         <nav class="nav-links" aria-label="Secciones">
             <a href="#inicio" data-vista="inicio">Inicio</a>
             <a href="#escuela" data-vista="escuela">Escuela de Liderazgo</a>
             <a href="#eventos" data-vista="eventos">Eventos</a>
-            <a href="#libreria" data-vista="libreria">Librería</a>
+            <a href="#merch" data-vista="merch">Merch</a>
             <a href="#aula" data-vista="aula">Aula virtual</a>
         </nav>
-        <a class="nav-entrar" href="#acceso" data-vista="acceso"><i data-lucide="log-in" style="width:16px;height:16px"></i><span>Iniciar sesión</span></a>
+        <a class="nav-entrar" href="#acceso" data-vista="acceso"><span>Iniciar sesión</span></a>
     </header>
 
     <main>
         <!-- ══ INICIO ══ -->
         <section class="vista" id="v-inicio">
-            <div class="portada">
-                <div class="portada-in">
-                    <p class="portada-k">Comunidad Cristiana · Huancayo</p>
-                    <h1>Un lugar para conectar con Dios y encontrar familia.</h1>
-                    <p class="portada-l">Somos Agua Viva. Te esperamos este fin de semana con toda tu familia, en la sede que te quede más cerca.</p>
-                    <div class="portada-b">
-                        <a class="boton" href="#sedes" data-ancla="sedes">Ver sedes y horarios <i data-lucide="arrow-down" style="width:18px;height:18px"></i></a>
-                        <a class="boton claro" href="#escuela" data-vista="escuela">Escuela de Liderazgo</a>
-                    </div>
+            <div class="portada ph">
+                <div class="ph-luz" aria-hidden="true"></div>
+                <div class="ph-centro">
+                    <h1 class="ph-palabra"><span>Agua</span> <span>Viva</span></h1>
+                    <div class="ph-logo" aria-hidden="true"><img src="logo.png" alt=""><i class="ph-sombra"></i></div>
                 </div>
+                <p class="ph-lema">Un lugar para conectar con Dios y encontrar familia.</p>
+                <div class="ph-vidrio" role="group" aria-label="Accesos principales">
+                    <a href="#sedes" data-ancla="sedes">Ver sedes y horarios</a>
+                    <a href="#escuela" data-vista="escuela" class="prim">Escuela de Liderazgo</a>
+                </div>
+                <p class="ph-dato ph-bi">Huancayo · Chupaca · El Tambo · Jauja</p>
+                <p class="ph-dato ph-bd">Sábados y domingos</p>
                 <svg class="olas" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0 70 C 180 20, 360 20, 540 70 S 900 120, 1080 70 S 1320 30, 1440 60 L1440 150 L0 150 Z" fill="#4fc3f0" opacity=".35" />
                     <path d="M0 95 C 200 55, 400 55, 600 95 S 1000 135, 1200 95 S 1380 70, 1440 85 L1440 150 L0 150 Z" fill="#2a4f8f" opacity=".55" />
@@ -596,63 +718,51 @@
                 </svg>
             </div>
 
-            <div id="z-inicio-arriba"><section class="sec" id="quienes">
+            <div id="z-inicio-arriba"><section class="sec quienes" id="quienes">
                 <div class="in">
-                    <h2 class="titulo">Qué es Agua Viva</h2>
-                    <div class="dos">
-                        <p class="intro">Somos una comunidad cristiana en Huancayo, Chupaca, El Tambo y Jauja. Nos reunimos cada fin de semana para adorar a Dios, escuchar su Palabra y crecer juntos como familia.</p>
-                        <p class="intro">Además de las reuniones, tenemos la Escuela de Liderazgo, resets y campamentos para cada etapa de la vida: jóvenes, hombres, mujeres y familias.</p>
+                    <p class="q-frase">Conectando familias con el propósito de Dios.</p>
+                    <div class="q-texto">
+                        <p>Somos una comunidad cristiana en Huancayo, Chupaca, El Tambo y Jauja. Nos reunimos cada fin de semana para adorar a Dios, escuchar su Palabra y crecer juntos como familia.</p>
+                        <p>Además de las reuniones, tenemos la Escuela de Liderazgo, resets y campamentos para cada etapa de la vida: jóvenes, hombres, mujeres y familias.</p>
                     </div>
                 </div>
             </section></div>
 
             <section class="sec sedes-sec" id="sedes">
                 <div class="in">
-                    <h2 class="titulo">Sedes y horarios de reunión</h2>
-                    <p class="intro">Elige la sede y el horario que te queden más cerca.</p>
-                    <div class="sedes">
-                    <article class="sede">
-                        <h3>Montaña de Oración</h3>
-                        <p class="sede-t">Intercesión general</p>
-                        <p class="sede-h"><i data-lucide="clock" style="width:15px;height:15px"></i><span><b>Sábados</b> · 6:30 a. m.</span></p>
-                        <p class="sede-d"><i data-lucide="map-pin" style="width:15px;height:15px"></i><span>Pasaje Santa Elena 380, San Carlos (Huancayo)</span></p>
-                        <a class="sede-m" href="https://www.google.com/maps/search/?api=1&query=Pasaje%20Santa%20Elena%20380%2C%20San%20Carlos%2C%20Huancayo" target="_blank" rel="noopener">Ver en el mapa <i data-lucide="arrow-up-right" style="width:15px;height:15px"></i></a>
-                    </article>
-                    <article class="sede">
-                        <h3>NEXT.HYO</h3>
-                        <p class="sede-t">Comunidad de jóvenes</p>
-                        <p class="sede-h"><i data-lucide="clock" style="width:15px;height:15px"></i><span><b>Sábados</b> · 5:00 p. m. y 7:00 p. m.</span></p>
-                        <p class="sede-d"><i data-lucide="map-pin" style="width:15px;height:15px"></i><span>Pasaje Santa Elena 380, San Carlos (Huancayo)</span></p>
-                        <a class="sede-m" href="https://www.google.com/maps/search/?api=1&query=Pasaje%20Santa%20Elena%20380%2C%20San%20Carlos%2C%20Huancayo" target="_blank" rel="noopener">Ver en el mapa <i data-lucide="arrow-up-right" style="width:15px;height:15px"></i></a>
-                    </article>
-                    <article class="sede">
-                        <h3>Agua Viva Chupaca</h3>
-                        <p class="sede-t">Reunión general</p>
-                        <p class="sede-h"><i data-lucide="clock" style="width:15px;height:15px"></i><span><b>Sábados</b> · 6:00 p. m.</span></p>
-                        <p class="sede-d"><i data-lucide="map-pin" style="width:15px;height:15px"></i><span>Jr. Petrona Apolaya 1150 (Chupaca)</span></p>
-                        <a class="sede-m" href="https://www.google.com/maps/search/?api=1&query=Jr.%20Petrona%20Apolaya%201150%2C%20Chupaca" target="_blank" rel="noopener">Ver en el mapa <i data-lucide="arrow-up-right" style="width:15px;height:15px"></i></a>
-                    </article>
-                    <article class="sede">
-                        <h3>Agua Viva Huancayo</h3>
-                        <p class="sede-t">Reunión general</p>
-                        <p class="sede-h"><i data-lucide="clock" style="width:15px;height:15px"></i><span><b>Domingos</b> · 10:00 a. m. y 12:00 p. m.</span></p>
-                        <p class="sede-d"><i data-lucide="map-pin" style="width:15px;height:15px"></i><span>Pasaje Santa Elena 380, San Carlos</span></p>
-                        <a class="sede-m" href="https://www.google.com/maps/search/?api=1&query=Pasaje%20Santa%20Elena%20380%2C%20San%20Carlos%2C%20Huancayo" target="_blank" rel="noopener">Ver en el mapa <i data-lucide="arrow-up-right" style="width:15px;height:15px"></i></a>
-                    </article>
-                    <article class="sede">
-                        <h3>Agua Viva El Tambo</h3>
-                        <p class="sede-t">Reunión general</p>
-                        <p class="sede-h"><i data-lucide="clock" style="width:15px;height:15px"></i><span><b>Domingos</b> · 12:00 p. m. y 6:00 p. m.</span></p>
-                        <p class="sede-d"><i data-lucide="map-pin" style="width:15px;height:15px"></i><span>Jr. República de Argentina 2150 (El Tambo)</span></p>
-                        <a class="sede-m" href="https://www.google.com/maps/search/?api=1&query=Jr.%20Rep%C3%BAblica%20de%20Argentina%202150%2C%20El%20Tambo" target="_blank" rel="noopener">Ver en el mapa <i data-lucide="arrow-up-right" style="width:15px;height:15px"></i></a>
-                    </article>
-                    <article class="sede">
-                        <h3>Agua Viva Jauja</h3>
-                        <p class="sede-t">Reunión general</p>
-                        <p class="sede-h"><i data-lucide="clock" style="width:15px;height:15px"></i><span><b>Domingos</b> · 10:00 a. m.</span></p>
-                        <p class="sede-d"><i data-lucide="map-pin" style="width:15px;height:15px"></i><span>Plaza Principal de Chucllu s/n (a dos cuadras antes de la Laguna de Paca)</span></p>
-                        <a class="sede-m" href="https://www.google.com/maps/search/?api=1&query=Plaza%20Principal%20de%20Chucllu%2C%20Jauja" target="_blank" rel="noopener">Ver en el mapa <i data-lucide="arrow-up-right" style="width:15px;height:15px"></i></a>
-                    </article>
+                    <h2 class="titulo">Dónde y cuándo nos reunimos</h2>
+                    <p class="intro">Cuatro lugares en el valle del Mantaro. Elige el que te quede más cerca.</p>
+                    <div class="lugares">
+                        <article class="lugar">
+                            <div class="lugar-n"><h3>Huancayo</h3><span>San Carlos</span></div>
+                            <div class="lugar-d"><p>Pasaje Santa Elena 380</p><a href="https://www.google.com/maps/search/?api=1&query=Pasaje%20Santa%20Elena%20380%2C%20San%20Carlos%2C%20Huancayo" target="_blank" rel="noopener">Ver en el mapa</a></div>
+                            <ul class="lugar-r">
+                                <li><b>Agua Viva Huancayo</b><span class="t">Reunión general</span><span class="h"><em>Domingos</em> 10:00 a. m. y 12:00 p. m.</span></li>
+                                <li><b>NEXT.HYO</b><span class="t">Comunidad de jóvenes</span><span class="h"><em>Sábados</em> 5:00 p. m. y 7:00 p. m.</span></li>
+                                <li><b>Montaña de Oración</b><span class="t">Intercesión general</span><span class="h"><em>Sábados</em> 6:30 a. m.</span></li>
+                            </ul>
+                        </article>
+                        <article class="lugar">
+                            <div class="lugar-n"><h3>Chupaca</h3></div>
+                            <div class="lugar-d"><p>Jr. Petrona Apolaya 1150</p><a href="https://www.google.com/maps/search/?api=1&query=Jr.%20Petrona%20Apolaya%201150%2C%20Chupaca" target="_blank" rel="noopener">Ver en el mapa</a></div>
+                            <ul class="lugar-r">
+                                <li><b>Agua Viva Chupaca</b><span class="t">Reunión general</span><span class="h"><em>Sábados</em> 6:00 p. m.</span></li>
+                            </ul>
+                        </article>
+                        <article class="lugar">
+                            <div class="lugar-n"><h3>El Tambo</h3></div>
+                            <div class="lugar-d"><p>Jr. República de Argentina 2150</p><a href="https://www.google.com/maps/search/?api=1&query=Jr.%20Rep%C3%BAblica%20de%20Argentina%202150%2C%20El%20Tambo" target="_blank" rel="noopener">Ver en el mapa</a></div>
+                            <ul class="lugar-r">
+                                <li><b>Agua Viva El Tambo</b><span class="t">Reunión general</span><span class="h"><em>Domingos</em> 12:00 p. m. y 6:00 p. m.</span></li>
+                            </ul>
+                        </article>
+                        <article class="lugar">
+                            <div class="lugar-n"><h3>Jauja</h3><span>Chucllu</span></div>
+                            <div class="lugar-d"><p>Plaza Principal de Chucllu s/n, a dos cuadras antes de la Laguna de Paca</p><a href="https://www.google.com/maps/search/?api=1&query=Plaza%20Principal%20de%20Chucllu%2C%20Jauja" target="_blank" rel="noopener">Ver en el mapa</a></div>
+                            <ul class="lugar-r">
+                                <li><b>Agua Viva Jauja</b><span class="t">Reunión general</span><span class="h"><em>Domingos</em> 10:00 a. m.</span></li>
+                            </ul>
+                        </article>
                     </div>
                 </div>
             </section>
@@ -664,22 +774,28 @@
         <section class="vista" id="v-escuela">
             <div class="cabecera-vista">
                 <div class="in">
-                    <p class="portada-k">Escuela de Liderazgo</p>
-                    <h1>Cursos, maestros y horarios</h1>
-                    <p class="portada-l">Ciclo 202620. Elige un curso y revisa cuándo y con quién se dicta.</p>
+                    <h1>Escuela de Liderazgo</h1>
+                    <p class="portada-l">Estudia la Palabra, descubre tus dones y prepárate para servir.</p>
+                    <div class="eh-acc">
+                        <a class="boton" href="#acceso" id="ctaInscribirme" data-inscribir>Inscribirme</a>
+                        <div class="eh-tabs" role="tablist" aria-label="Qué quieres ver">
+                            <button type="button" role="tab" class="on" data-ep="ahora" aria-selected="true">Lo que se dicta ahora</button>
+                            <button type="button" role="tab" data-ep="todos" aria-selected="false">Todos los cursos</button>
+                        </div>
+                    </div>
                 </div>
             </div>
+            <div class="eps" id="ep-ahora">
             <section class="sec escuela" id="horario">
             <div class="in">
                 <h2 class="titulo">Horario de clases de la semana</h2>
-                <p class="intro">Escuela de Liderazgo · Ciclo 202620</p>
+                <p class="intro">Clases de la semana, con su día y hora.</p>
                 <div class="semana">
                     <div class="dia"><h3>Martes</h3><ul><li class=""><b>Discipulado 2</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li><li class=""><b>Discipulado 3</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li></ul></div>
                     <div class="dia"><h3>Miércoles</h3><ul><li class=""><b>Lidere 1</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li><li class=""><b>Lidere 2</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li><li class=""><b>Lidere 3</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li><li class=""><b>Escuela para Padres</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li></ul></div>
                     <div class="dia"><h3>Jueves</h3><ul><li class=""><b>Discipulado 1</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li><li class=""><b>Sanidad Interior</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>7:30 – 9:00 p. m.</span></li></ul></div>
                     <div class="dia"><h3>Sábado</h3><ul><li class=""><b>Discipulado 1 NEXT</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>3:30 – 4:30 p. m.</span></li><li class=""><b>Discipulado 2 NEXT</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>3:30 – 4:30 p. m.</span></li><li class=""><b>Discipulado 3 NEXT</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>3:30 – 4:30 p. m.</span></li><li class=""><b>Consejería</b><span class="rango"><i data-lucide="clock" style="width:13px;height:13px"></i>6:00 – 7:30 p. m.</span></li></ul></div>
                 </div>
-                <a class="cta" href="#acceso" id="ctaInscribirme">Inscribirme <i data-lucide="arrow-right" style="width:18px;height:18px"></i></a>
             </div>
         </section>
             <section class="sec" id="cursos">
@@ -687,84 +803,72 @@
                     <h2 class="titulo">Cursos, maestros y tutores</h2>
                     <div class="cursos">
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Discipulado 1</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Jueves · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Christian Quispe y Elizabeth Ceras</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Roger Porras</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Discipulado 2</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Martes · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Israel Moreno y Brenda Montenegro</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Stefany Laurente</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Discipulado 3</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Martes · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Cheme Tacza y Linda Jimenez</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Joshua Sugasti</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Lidere 1</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Miércoles · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Vanesa Torres</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Stefany Quispe</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Lidere 2</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Miércoles · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Patricia Perez</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Jhon Smith</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Lidere 3</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Miércoles · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Stephany Jibaja</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Paúl Martínez</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Discipulado 1 NEXT</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Sábados · 3:30 – 4:30 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Yehezquel Huamaní y Mirian Ortiz</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Iriela Quispe y Cristina Mayta</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Discipulado 2 NEXT</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Sábados · 3:30 – 4:30 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Winnie Ñaupari y Pablo Ñaupari</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Marlit Cabello</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Discipulado 3 NEXT</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Sábados · 3:30 – 4:30 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Jhon Smith y Daniel Medina</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Kazumi Quispe y Patsy Romero</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Escuela para Padres</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Miércoles · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Pastores Yván y Diana Burneo</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Evelyn Larrazabal</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Sanidad Interior</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Jueves · 7:30 – 9:00 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Pastores Yván y Diana Burneo</p>
                         <p class="curso-p"><i data-lucide="user-check" style="width:14px;height:14px"></i><span class="rol">Tutor</span>Milagros Maraví</p>
                     </article>
                     <article class="curso">
-                        <div class="curso-foto" aria-hidden="true"><i data-lucide="graduation-cap" style="width:26px;height:26px"></i></div>
                         <h3>Consejería</h3>
                         <p class="curso-h"><i data-lucide="clock" style="width:14px;height:14px"></i>Sábados · 6:00 – 7:30 p. m.</p>
                         <p class="curso-p"><i data-lucide="graduation-cap" style="width:14px;height:14px"></i><span class="rol">Maestro</span>Pastores Yván y Diana Burneo</p>
@@ -773,6 +877,46 @@
                     </div>
                 </div>
             </section>
+            </div>
+            <div class="eps" id="ep-todos" hidden>
+            <section class="sec ruta-sec" id="formacion">
+                <div class="in ruta">
+                    <div class="ruta-izq">
+                        <h2 class="titulo">Una formación que empieza en el discipulado y llega al liderazgo</h2>
+                        <p>La Escuela de Liderazgo es un programa de estudio basado en la Palabra de Dios para creyentes que quieren descubrir y desarrollar los dones y talentos que Dios les dio.</p>
+                        <ul class="ruta-obj">
+                            <li>Tener una vida devocional constante, centrada en Cristo.</li>
+                            <li>Conocer al Espíritu Santo y caminar bajo su dirección.</li>
+                            <li>Recibir una formación bíblica sólida.</li>
+                            <li>Vivir una vida de servicio.</li>
+                            <li>Formar líderes apasionados por extender el reino de Dios.</li>
+                        </ul>
+                        <p class="ruta-nota">Al terminar Discipulado, que dura un año, el discípulo es levantado como líder y abre su primer grupo de conexión.</p>
+                        <p class="ruta-nota">Los cursos de Discipulado y Lidere son 9 clases en 9 semanas. Para aprobar hay que ver al menos 6 clases y rendir el examen final.</p>
+                    </div>
+                    <div class="ruta-der">
+<details class="ruta-p"><summary><span class="ruta-n">1</span><span class="ruta-t"><b>Discipulado 1</b><em>Reafirmar al nuevo creyente en el seguimiento a Jesucristo y darle herramientas básicas para relacionarse con Dios y con las personas.</em></span></summary><div class="ruta-c"><p class="ruta-r"><b>Requisito:</b> Ninguno. Puedes empezar aquí.</p><ol><li>Cómo vencer el sistema del mundo</li><li>Cómo llevar nuestra vida social</li><li>Cómo relacionarnos con nuestro Padre</li><li>Cómo orar</li><li>Cómo descubrir la Biblia</li><li>Cómo guardar nuestro corazón</li><li>Cómo renovar nuestra mente</li><li>Cómo diseñó Dios su iglesia</li><li>Cómo agradar a Dios</li></ol></div></details>
+<details class="ruta-p"><summary><span class="ruta-n">2</span><span class="ruta-t"><b>Discipulado 2</b><em>Reedificar el ser interior del creyente y conocer al Espíritu Santo y su fruto.</em></span></summary><div class="ruta-c"><p class="ruta-r"><b>Requisito:</b> Haber aprobado Discipulado 1.</p><ol><li>Identidad y propósito</li><li>Sanidad interior</li><li>Libertad integral</li><li>Cómo oír la voz de Dios</li><li>El Espíritu Santo</li><li>Los dones del Espíritu Santo</li><li>Las armas del cristiano</li><li>El temor de Dios</li><li>Sanidad financiera</li></ol></div></details>
+<details class="ruta-p"><summary><span class="ruta-n">3</span><span class="ruta-t"><b>Discipulado 3</b><em>Conocer la doctrina básica de la Palabra, su importancia y cómo aplicarla.</em></span></summary><div class="ruta-c"><p class="ruta-r"><b>Requisito:</b> Haber aprobado Discipulado 2.</p><ol><li>El pecado y la vieja naturaleza</li><li>El arrepentimiento</li><li>La fe en Dios</li><li>La salvación</li><li>Los bautismos</li><li>La imposición de manos</li><li>El arrebatamiento y la segunda venida del Señor</li><li>La resurrección</li><li>Los juicios</li></ol></div></details>
+<details class="ruta-p"><summary><span class="ruta-n">4</span><span class="ruta-t"><b>Lidere 1</b><em>Entender el llamado de Dios, la visión de la iglesia y los pilares para desarrollar la obra del ministerio.</em></span></summary><div class="ruta-c"><p class="ruta-r"><b>Requisito:</b> Haber aprobado Discipulado 3.</p><ol><li>El llamado</li><li>Autoridad espiritual</li><li>El poder de la visión</li><li>Los 5 ministerios de gobierno</li><li>La gran comisión</li><li>Evangelismo</li><li>Conexión</li><li>Discipulado</li><li>Introducción a los grupos de conexión</li></ol></div></details>
+<details class="ruta-p"><summary><span class="ruta-n">5</span><span class="ruta-t"><b>Lidere 2</b><em>Aprender a dirigir, multiplicar y cuidar grupos de conexión y a levantar un equipo.</em></span></summary><div class="ruta-c"><p class="ruta-r"><b>Requisito:</b> Haber aprobado Lidere 1.</p><ol><li>La iglesia en grupos</li><li>La reunión de grupo</li><li>La multiplicación de los grupos 1</li><li>La multiplicación de los grupos 2</li><li>La multiplicación de líderes</li><li>Solución de problemas en los grupos</li><li>Requisitos de Dios para un líder</li><li>Cómo ganarse el derecho de liderar a otros</li><li>Cómo levantar tu equipo</li></ol></div></details>
+<details class="ruta-p"><summary><span class="ruta-n">6</span><span class="ruta-t"><b>Lidere 3</b><em>Las artes del liderazgo, estudiadas a partir del libro de Nehemías.</em></span></summary><div class="ruta-c"><p class="ruta-r"><b>Requisito:</b> Haber aprobado Lidere 2.</p><ol><li>El llamado de Dios a liderar</li><li>Principios del verdadero liderazgo</li><li>La oración del líder</li><li>Cómo organiza el líder</li><li>Cómo motiva el líder</li><li>Cómo enfrenta el líder la oposición</li><li>Cómo resuelve el líder los conflictos</li><li>El secreto de los grandes líderes</li><li>Las tentaciones del liderazgo</li></ol></div></details>
+                    </div>
+                </div>
+                            <div class="in sem">
+                    <h2 class="titulo">Seminarios</h2>
+                    <p class="sem-i">Cursos para profundizar. Cada uno pide haber terminado el anterior que se indica.</p>
+                    <dl class="sem-l">
+                        <div><dt>Apologética</dt><dd>Sin requisito</dd></div>
+                        <div><dt>Consejería</dt><dd>Sin requisito</dd></div>
+                        <div><dt>ADN del Líder</dt><dd>Haber terminado Discipulado 3</dd></div>
+                        <div><dt>Introducción al Antiguo Testamento</dt><dd>Haber terminado Lidere 3</dd></div>
+                        <div><dt>Introducción al Nuevo Testamento</dt><dd>Haber terminado Introducción al Antiguo Testamento</dd></div>
+                        <div><dt>Evangelios y Hechos</dt><dd>Haber terminado Introducción al Nuevo Testamento</dd></div>
+                    </dl>
+                </div>
+            </section>
+            </div>
             <div id="z-escuela-abajo"></div>
         </section>
 
@@ -780,7 +924,6 @@
         <section class="vista" id="v-eventos">
             <div class="cabecera-vista">
                 <div class="in">
-                    <p class="portada-k">Eventos</p>
                     <h1>Resets y campamentos</h1>
                     <p class="portada-l">Reset de hombres, de mujeres, de jóvenes y de generaciones, y Camp NEXT.</p>
                 </div>
@@ -803,9 +946,8 @@
         <section class="vista" id="v-libreria">
             <div class="cabecera-vista">
                 <div class="in">
-                    <p class="portada-k">Librería</p>
-                    <h1>Merch de nuestros eventos</h1>
-                    <p class="portada-l">Productos de eventos anteriores y de la iglesia que están a la venta.</p>
+                    <h1>Merch</h1>
+                    <p class="portada-l">Polos, poleras y más de nuestros eventos, anteriores y actuales, a la venta.</p>
                 </div>
             </div>
             <section class="sec">
@@ -826,7 +968,6 @@
         <section class="vista" id="v-aula">
             <div class="cabecera-vista">
                 <div class="in">
-                    <p class="portada-k">Aula virtual</p>
                     <h1>Entra a tus cursos</h1>
                     <p class="portada-l">Con tu DNI y el celular con el que te inscribiste en este ciclo.</p>
                 </div>
@@ -847,7 +988,7 @@
                             <input type="password" id="aulaCel" class="input" inputmode="numeric" autocomplete="current-password" maxlength="9"></div>
                         </div>
                         <p class="campo-error" id="aulaError" role="alert"></p>
-                        <button type="submit" class="btn" id="aulaBtn"><i data-lucide="log-in" style="width:16px;height:16px"></i> Entrar al aula</button>
+                        <button type="submit" class="btn" id="aulaBtn"> Entrar al aula</button>
                     </form>
                 </div>
             </section>
@@ -859,11 +1000,11 @@
             <div class="gigante" aria-hidden="true">AGUA VIVA</div>
             <div class="hero-grid">
                 <div class="hero-text">
-                    <h1 class="hero-entra">Todo el ministerio, <em>en un solo lugar.</em></h1>
-                    <p class="lead hero-entra d2">Reporte de asistencia de los servicios y notas de cada curso, para quienes sirven en Agua Viva Huancayo.</p>
+                    <h1>Todo el ministerio en un solo lugar.</h1>
+                    <p class="lead ">Reporte de asistencia de los servicios y notas de cada curso, para quienes sirven en Agua Viva Huancayo.</p>
                 </div>
 
-                <div class="acceso split hero-entra d2" id="acceso">
+                <div class="acceso split " id="acceso">
                     <div class="cara cara-invitado">
                         <h2>Entra con tu nombre</h2>
                         <p class="sub">Para stage manager: escribe tu <strong>nombre y apellido</strong> para entrar al reporte de asistencia.</p>
@@ -875,7 +1016,7 @@
                             </div>
                             <p class="campo-error" id="guestNameError" role="alert">Escribe tu nombre y apellido para continuar.</p>
                         </div>
-                        <button type="button" class="btn-guest" id="guestBtn">Continuar <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i></button>
+                        <button type="button" class="btn-guest" id="guestBtn">Continuar</button>
                     </div>
 
                     <div class="cara cara-admin">
@@ -920,13 +1061,28 @@
         </section>
     </main>
 
-    <footer>
-        <span><b>Agua Viva</b> · Huancayo</span>
-        <span>© 2026 John Smith · Todos los derechos reservados</span>
+    <footer class="pie">
+        <div class="pie-in">
+            <div class="pie-marca">
+                <img src="logo-horizontal.png" alt="Agua Viva Huancayo" />
+                <p>Conectando familias con el propósito de Dios.</p>
+            </div>
+            <nav class="pie-nav" aria-label="Pie">
+                <a href="#inicio">Inicio</a>
+                <a href="#escuela">Escuela de Liderazgo</a>
+                <a href="#eventos">Eventos</a>
+                <a href="#merch">Merch</a>
+                <a href="https://www.instagram.com/aguavivahyo/" target="_blank" rel="noopener">Instagram</a>
+            </nav>
+        </div>
+        <div class="pie-base">
+            <span>© 2026 Agua Viva Huancayo. Todos los derechos reservados.</span>
+            <span>Diseño y desarrollo: John Smith</span>
+        </div>
     </footer>
 
 <script src="sitio-bloques.js?v=1"></script>
-    <script src="auth.js?v=14"></script>
+    <script src="auth.js?v=15"></script>
     <script>
         // Init Lucide
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -976,7 +1132,7 @@
             setTimeout(() => window.location.href = destino || 'guest.html', 500);
         });
 
-        document.getElementById('ctaInscribirme').addEventListener('click', (e) => {
+        document.querySelectorAll('[data-inscribir]').forEach(function (b) { b.addEventListener('click', (e) => {
             e.preventDefault();
             sessionStorage.setItem('destinoTrasNombre', 'edl.html?inscribir=1');
             document.getElementById('acceso').classList.remove('modo-admin');
@@ -985,7 +1141,11 @@
             document.getElementById('veloTexto').textContent = '¿Eres administrador?';
             location.hash = 'acceso';
             setTimeout(() => document.getElementById('guestName').focus({ preventScroll: true }), 500);
-        });
+        }); });
+        document.querySelectorAll('.eh-tabs button').forEach(function (b) { b.addEventListener('click', function () {
+            document.querySelectorAll('.eh-tabs button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+            document.querySelectorAll('.eps').forEach(function (e) { e.hidden = e.id !== 'ep-' + b.dataset.ep; });
+        }); });
         document.getElementById('guestName').addEventListener('input', () => document.getElementById('guestNameError').classList.remove('visible'));
         document.getElementById('guestName').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') document.getElementById('guestBtn').click();
@@ -1057,7 +1217,7 @@
 
         // ── Navegación entre pestañas (Inicio, Escuela, Eventos, Iniciar sesión) ──
         (function () {
-            var VISTAS = { inicio: 'v-inicio', escuela: 'v-escuela', eventos: 'v-eventos', libreria: 'v-libreria', aula: 'v-aula', acceso: 'v-acceso' };
+            var VISTAS = { inicio: 'v-inicio', escuela: 'v-escuela', eventos: 'v-eventos', merch: 'v-libreria', aula: 'v-aula', acceso: 'v-acceso' };
             function mostrar() {
                 var h = decodeURIComponent((location.hash || '#inicio').slice(1)) || 'inicio';
                 var vista = VISTAS[h] ? h : null, ancla = null;
@@ -1071,7 +1231,7 @@
                 document.querySelectorAll('[data-vista]').forEach(function (a) { a.classList.toggle('activa', a.getAttribute('data-vista') === vista); });
                 if (ancla) ancla.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: "instant" });
                 document.title = 'Agua Viva Huancayo';
-                var nv = document.getElementById('nav'); if (nv) nv.classList.toggle('claro', ['escuela', 'eventos', 'libreria', 'aula'].indexOf(vista) >= 0);
+                var nv = document.getElementById('nav'); if (nv) nv.classList.remove('claro');
                 if (vista === 'acceso') setTimeout(function () { var g = document.getElementById('guestName'); if (g && !document.getElementById('acceso').classList.contains('modo-admin')) g.focus({ preventScroll: true }); }, 300);
                 if (typeof lucide !== 'undefined') lucide.createIcons();
             }
@@ -1080,16 +1240,16 @@
         })();
 
 
-        // ── Librería: productos a la venta ──
+        // ── Merch: productos a la venta ──
         (function () {
             var KEYL = SB_AUTH_KEY, BASEL = SB_AUTH_URL, productos = [], conf = {}, filtro = 'Todos';
             function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
             function h(p) { return fetch(BASEL + '/rest/v1/' + p, { headers: { apikey: KEYL, Authorization: 'Bearer ' + KEYL } }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }); }
-            function fotos(p) { return (p.fotos || []).filter(function (u) { return /^https:\/\//i.test(u); }); }
+            function fotos(p) { return (p.fotos || []).filter(function (u) { return /^(https:\/\/|merch\/)/i.test(u); }); }
             function enlace(p) {
                 var n = String(conf.whatsapp || '').replace(/\D/g, '');
                 if (n.length !== 9) return '';
-                var t = 'Hola, quiero pedir: ' + p.nombre + ' (S/ ' + Number(p.precio).toFixed(2) + ').';
+                var t = p.precio_polo != null ? 'Hola, quiero pedir el diseño ' + p.nombre + ' en polera (S/ ' + Number(p.precio) + ') o polo (S/ ' + Number(p.precio_polo) + '). Mi talla es: ' : 'Hola, quiero pedir: ' + p.nombre + ' (S/ ' + Number(p.precio).toFixed(2) + ').';
                 return 'https://wa.me/51' + n + '?text=' + encodeURIComponent(t);
             }
             function tarjeta(p) {
@@ -1099,7 +1259,7 @@
                     (p.agotado ? '<span class="lib-agotado">Agotado</span>' : '') + '</div>' +
                     (f.length > 1 ? '<div class="lib-minis">' + f.slice(0, 5).map(function (u, k) { return '<button type="button" class="lib-mini' + (k === 0 ? ' on' : '') + '" data-src="' + esc(u) + '" aria-label="Ver foto ' + (k + 1) + '"><img src="' + esc(u) + '" alt=""></button>'; }).join('') + '</div>' : '') +
                     '<div class="lib-info">' + (p.origen ? '<span class="lib-origen">' + esc(p.origen) + '</span>' : '') + '<h3>' + esc(p.nombre) + '</h3>' +
-                    (p.descripcion ? '<p>' + esc(p.descripcion) + '</p>' : '') + '<div class="lib-precio">S/ ' + Number(p.precio).toFixed(2) + '</div>' +
+                    (p.descripcion ? '<p>' + esc(p.descripcion) + '</p>' : '') + (p.precio_polo != null ? '<div class="lib-precios"><span><small>Polera</small>S/ ' + Number(p.precio) + '</span><span><small>Polo</small>S/ ' + Number(p.precio_polo) + '</span></div>' : '<div class="lib-precio">S/ ' + Number(p.precio).toFixed(2) + '</div>') +
                     (w && !p.agotado ? '<a class="lib-pedir" href="' + esc(w) + '" target="_blank" rel="noopener"><i data-lucide="message-circle" style="width:18px;height:18px"></i>Pedir por WhatsApp</a>' : '') + '</div></article>';
             }
             function dibujar() {
@@ -1193,7 +1353,7 @@
                             (edad ? '<li><i data-lucide="users" style="width:16px;height:16px"></i><span>' + esc(edad) + '</span></li>' : '') +
                             (e.inscripciones_hasta ? '<li><i data-lucide="clock" style="width:16px;height:16px"></i><span>Inscripciones hasta el ' + esc(f(e.inscripciones_hasta)) + '</span></li>' : '') + '</ul>' +
                             '<p class="precio">S/ ' + Number(e.costo || 0).toFixed(0) + '</p>' +
-                            '<a class="boton" href="inscripcion.html?evento=' + encodeURIComponent(e.id) + '">Inscribirme <i data-lucide="arrow-right" style="width:18px;height:18px"></i></a></article>';
+                            '<a class="boton" href="inscripcion.html?evento=' + encodeURIComponent(e.id) + '">Inscribirme</a></article>';
                     }).join('');
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 } catch (e) { vacio.style.display = 'block'; }

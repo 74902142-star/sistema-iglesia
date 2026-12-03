@@ -307,3 +307,6 @@ create policy libconf_leer on libreria_config for select to anon, authenticated 
 create policy libconf_ins on libreria_config for insert to authenticated with check (es_admin());
 create policy libconf_upd on libreria_config for update to authenticated using (es_admin()) with check (es_admin());
 create policy libconf_del on libreria_config for delete to authenticated using (es_admin());
+
+-- Merch: precio del polo (el precio normal es el de la polera)
+alter table libreria_productos add column if not exists precio_polo numeric;

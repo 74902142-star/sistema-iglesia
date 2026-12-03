@@ -293,7 +293,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!document.getElementById('nav-libreria')) {
             var l = document.createElement('a');
             l.href = 'libreria-admin.html'; l.className = 'nav-link'; l.id = 'nav-libreria';
-            l.innerHTML = '<span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Librería</span>';
+            l.innerHTML = '<span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Merch</span>';
             a.parentNode.insertBefore(l, a.nextSibling);
         }
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -311,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!document.getElementById('nav-libreria')) {
             var l = document.createElement('a');
             l.href = 'libreria-admin.html'; l.className = 'nav-link'; l.id = 'nav-libreria';
-            l.innerHTML = '<span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Librería</span>';
+            l.innerHTML = '<span class="nav-icon"><i data-lucide="shopping-bag"></i></span><span>Merch</span>';
             cont.appendChild(l);
         }
         var orden = ['nav-dashboard', 'nav-registro', 'nav-eventos', 'nav-libreria', 'nav-edl', 'nav-notas', 'nav-aula', 'nav-editor'];
