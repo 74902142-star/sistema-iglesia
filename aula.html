@@ -169,7 +169,7 @@
                 var cuerpo = '';
                 if (q.tipo === 'alternativa') cuerpo = (q.opciones || []).map(function (o, k) { return '<label class="op"><input type="radio" name="' + q.id + '" value="' + k + '"><span>' + esc(o) + '</span></label>'; }).join('');
                 else if (q.tipo === 'vf') cuerpo = [['true', 'Verdadero'], ['false', 'Falso']].map(function (o) { return '<label class="op"><input type="radio" name="' + q.id + '" value="' + o[0] + '"><span>' + o[1] + '</span></label>'; }).join('');
-                else if (q.tipo === 'versiculos') cuerpo = '<p style="font-size:14px;color:var(--suave);margin-bottom:8px">Escríbelos tú mismo, con su cita y su texto (por ejemplo: Génesis 1:1 En el principio creó Dios los cielos y la tierra). Puedes usar la versión que prefieras.</p>' +
+                else if (q.tipo === 'versiculos') cuerpo = '<p style="font-size:14px;color:var(--suave);margin-bottom:8px">Escríbelos tú mismo, con su cita y su texto (por ejemplo: Génesis 1:1 En el principio creó Dios los cielos y la tierra). Puedes usar la versión que prefieras. Un versículo escrito solo con su cita, sin el texto, no cuenta.</p>' +
                     [1, 2].map(function (n) { return '<label style="display:block;font-weight:600;font-size:14px;margin:10px 0 4px">Versículo ' + n + '</label><textarea class="resp vers" data-v="' + n + '" data-q="' + q.id + '" style="min-height:80px" placeholder="Cita y texto"></textarea>'; }).join('');
                 else cuerpo = '<textarea class="resp" name="' + q.id + '" placeholder="Escribe tu respuesta"></textarea>';
                 return '<div class="pregunta"><h3>' + (i + 1) + '. ' + esc(q.enunciado) + pts + '</h3>' + cuerpo + '</div>';
@@ -185,6 +185,18 @@
             };
         });
         document.getElementById('exEnviar').onclick = function () {
+            var sinTexto = [];
+            ov.querySelectorAll('textarea.vers').forEach(function (t) {
+                var v = t.value.trim();
+                if (v && v.toLowerCase().replace(/[0-9:\-.,;]+/g, ' ').trim().split(/\s+/).length < 5) sinTexto.push(t.dataset.v);
+            });
+            if (sinTexto.length) {
+                var er = document.getElementById('exEnviarError');
+                if (!er) { er = document.createElement('p'); er.id = 'exEnviarError'; er.className = 'error'; er.style.padding = '8px 0'; this.parentNode.insertBefore(er, this); }
+                er.textContent = 'El versículo ' + sinTexto.join(' y ') + ' solo tiene la cita. Escribe también lo que dice, o bórralo. No se envía hasta corregirlo.';
+                er.scrollIntoView({ block: 'center' });
+                return;
+            }
             if (!this.dataset.listo) { this.dataset.listo = '1'; this.textContent = 'Confirmar envío (ya no podrás cambiar tus respuestas)'; return; }
             terminar('enviado');
         };
