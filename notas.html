@@ -370,27 +370,16 @@
                         </div>
                     </div>
 
-                    <div class="ng-legend" id="legendBox">
-                        <h4>¿Cómo se calcula la nota?</h4>
-                        <b>Asistencia (9 sesiones):</b>
-                        <span class="tag tag-a">A = Asistió (20)</span>
-                        <span class="tag tag-t">T = Llegó Tarde (15)</span>
-                        <span class="tag tag-f">F = Faltó (0)</span>
-                        &nbsp;·&nbsp; <b>3 tardías = 1 falta</b>.<br>
-                        <b>Crecimiento Espiritual:</b> cada sesión se marcan los <b>4 items</b>
-                        (Devocionales · Servicio · Montaña de oración · Versículo) como
-                        <b>presentó (1)</b> o <b>no presentó (0)</b>. La nota semanal =
-                        (presentados ÷ 4) × 20; el promedio de las sesiones vale <b>40%</b>.<br>
-                        <b>Semana abierta:</b> solo la <b>semana actual</b> es editable.
-                        El <b>domingo 11:59 p.m.</b> se cierra
-                        (en blanco = falta o 0) y el lunes se abre la siguiente.<br>
-                        <b>Componentes y pesos:</b> Crecimiento Espiritual (promedio semanal) <b>40%</b> ·
-                        Examen Final <b>25%</b> · Trabajo Final <b>20%</b> · Asistencia <b>15%</b>.
-                        Las notas van de <b>0 a 20</b> (no hay más) y los campos vacíos de la semana abierta no se cuentan (promedio parcial).<br>
-                        <b>Reglas de faltas:</b> con <b>3 faltas</b> la nota final queda fija en <b>11.0</b>; con
-                        <b>más de 3 faltas</b> el alumno queda <b>Desaprobado</b> sin importar sus notas.<br>
-                        <b>Mínima aprobatoria: 11.0.</b> Los alumnos se cargan automáticamente desde las
-                        inscripciones del ciclo 202620 (botón <b>Actualizar</b> para refrescar).
+                    <div class="ng-legend" id="legendBox" style="display:none">
+                        <h4>Cómo se calcula la nota</h4>
+                        <p>La nota final tiene cuatro partes: <b>Crecimiento espiritual (40 %)</b>, <b>Examen final (25 %)</b>, <b>Trabajo final (20 %)</b> y <b>Asistencia (15 %)</b>. Todo se califica de 0 a 20 y se aprueba con <b>11</b>.</p>
+                        <ul style="margin:10px 0 0 18px;line-height:1.7">
+                            <li><b>Asistencia.</b> Son 9 clases. Cada una vale 20 si asistió, 15 si llegó tarde y 0 si faltó. Tres tardanzas cuentan como una falta.</li>
+                            <li><b>Crecimiento espiritual.</b> Cada semana se revisan cuatro cosas: devocionales, servicio, montaña de oración y versículo. La nota de la semana es lo que presentó entre 4, multiplicado por 20. Por ejemplo, si presentó 3 de 4, la semana vale 15. La nota final de esta parte es el promedio de todas las semanas.</li>
+                            <li><b>Faltas.</b> Con 3 faltas la nota final se queda en 11. Con más de 3 faltas el alumno desaprueba, sin importar sus notas.</li>
+                            <li><b>Semana abierta.</b> Solo se puede llenar la semana en curso. Se cierra el domingo a las 11:59 p. m. y lo que quede en blanco cuenta como falta o como 0. El lunes se abre la siguiente. Mientras una semana esté abierta, los espacios en blanco no se cuentan y la nota es solo parcial.</li>
+                            <li><b>Alumnos.</b> Aparecen solos desde las inscripciones del ciclo. Si falta alguien, usa el botón Actualizar.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -427,6 +416,7 @@
 
         document.getElementById('userName').innerText = usuarioActual.nombre || '—';
         document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : 'Invitado');
+        if (esAdmin && String(usuarioActual.email || '').toLowerCase() === 'jhonfernandezcondor@gmail.com') document.getElementById('legendBox').style.display = '';
         document.getElementById('userAvatar').innerText = (usuarioActual.nombre || 'A').charAt(0).toUpperCase();
 
         const PASS_MODULO = 'AguaViva2026';
