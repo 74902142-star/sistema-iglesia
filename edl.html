@@ -558,7 +558,7 @@
         const esVoces = usuarioActual.rol === 'voces';   // registra y ve inscripciones; no edita/borra ni ve Observaciones
         if (!esAdmin && !esInvitado && !esVoces) { window.location.href = 'index.html'; }
         document.getElementById('userName').innerText = esAdmin ? usuarioActual.nombre : usuarioActual.nombre;
-        document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? ' Inscripciones' : 'Invitado');
+        document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : 'Invitado');
         document.getElementById('userAvatar').innerText = (usuarioActual.nombre || 'A').charAt(0).toUpperCase();
 
         if (esVoces) {
