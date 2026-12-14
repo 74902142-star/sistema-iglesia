@@ -409,13 +409,14 @@
         const esAdmin = usuarioActual.rol === 'admin';
         const esInvitado = usuarioActual.rol === 'invitado';
         const esVoces = usuarioActual.rol === 'voces';           // solo ve notas, no edita
+        const esPastor = usuarioActual.rol === 'pastor';         // solo mira todo, no edita
         const EMAIL_EDITOR_NOTAS = 'jhonfernandezcondor@gmail.com'; // único admin que edita notas
         const esEditorNotas = esAdmin && (usuarioActual.email || '').toLowerCase() === EMAIL_EDITOR_NOTAS;
-        const verTodo = esAdmin || esVoces;                      // ve todos los cursos y los cálculos
-        if (!esAdmin && !esInvitado && !esVoces) { window.location.href = 'index.html'; }
+        const verTodo = esAdmin || esVoces || esPastor;                      // ve todos los cursos y los cálculos
+        if (!esAdmin && !esInvitado && !esVoces && !esPastor) { window.location.href = 'index.html'; }
 
         document.getElementById('userName').innerText = usuarioActual.nombre || '—';
-        document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : 'Invitado');
+        document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : (esPastor ? 'Pastor' : 'Invitado'));
         if (esAdmin && String(usuarioActual.email || '').toLowerCase() === 'jhonfernandezcondor@gmail.com') document.getElementById('legendBox').style.display = '';
         document.getElementById('userAvatar').innerText = (usuarioActual.nombre || 'A').charAt(0).toUpperCase();
 
@@ -553,7 +554,7 @@
 
         function puedeEditar() {
             if (esAdmin) return esEditorNotas;   // solo Jhon edita notas
-            if (esVoces) return false;           // solo lectura
+            if (esVoces || esPastor) return false;           // solo lectura
             return esTutorDe(cursoActual, nombreTutor || usuarioActual.nombre);
         }
 

@@ -310,3 +310,7 @@ create policy libconf_del on libreria_config for delete to authenticated using (
 
 -- Merch: precio del polo (el precio normal es el de la polera)
 alter table libreria_productos add column if not exists precio_polo numeric;
+
+-- Rol pastor: solo mira (asistencia de cultos, inscritos de EDL y notas)
+alter table perfiles drop constraint if exists perfiles_rol_check;
+alter table perfiles add constraint perfiles_rol_check check (rol in ('admin','voces','pastor'));

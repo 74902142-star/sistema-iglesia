@@ -228,11 +228,11 @@
         // Initialize Lucide icons (non-blocking if CDN fails)
         if (typeof lucide !== 'undefined') if (typeof lucide !== 'undefined') lucide.createIcons();
 
-        if (!Auth.esAdmin()) {
+        if (!Auth.esAdmin() && !Auth.esPastor()) {
             window.location.replace('index.html');
         }
         let usuarioActual = Auth.getUsuario();
-        let esAdmin = true;
+        let esAdmin = Auth.esAdmin();   // el pastor solo mira
         let registros = [];
         let datosFiltrados = [];
         let chartSedes, chartTendencia, chartGenero;
@@ -410,7 +410,38 @@
             document.getElementById('whatsappBtn').onclick = () => {
                 let semana = document.getElementById('filtroSemana').value || 'General';
                 let fecha = hoyPeru();
-                let msg = `*AGUA VIVA HUANCAYO*\n*REPORTE ${semana}\n${fecha}*\n\n*NEXT:* ${nextT}\nHombres: ${nextH} | Mujeres: ${nextM}\n\n*DOMINGO:* ${domT}\nHombres: ${domH} | Mujeres: ${domM}\n\n*KIDS:* ${kidsT}\nNiños: ${kidsH} | Niñas: ${kidsM}`;
+                // Detalle por culto: asistentes (sin kids), kids y total de cada uno
+                const NOMBRES_CULTO = {
+                    san_carlos_10am: 'Huancayo 10 a. m.', hyo_10am: 'Huancayo 10 a. m.',
+                    san_carlos_12pm: 'Huancayo 12 p. m.', hyo_12pm: 'Huancayo 12 p. m.',
+                    san_carlos_5pm: 'NEXT 5 p. m.', NEXT_5pm: 'NEXT 5 p. m.',
+                    san_carlos_7pm: 'NEXT 7 p. m.', NEXT_PLUS_7pm: 'NEXT 7 p. m.',
+                    el_tambo_12pm: 'El Tambo 12 p. m.', el_tambo_6pm: 'El Tambo 6 p. m.',
+                    chupaca_6pm: 'Chupaca 6 p. m.', jauja: 'Jauja', belen: 'Belén',
+                    transformando_ciudades: 'Transformando Ciudades'
+                };
+                const ORDEN_CULTO = ['Huancayo 10 a. m.', 'Huancayo 12 p. m.', 'NEXT 5 p. m.', 'NEXT 7 p. m.', 'El Tambo 12 p. m.', 'El Tambo 6 p. m.', 'Chupaca 6 p. m.', 'Jauja', 'Belén', 'Transformando Ciudades'];
+                let porCulto = {};
+                for (let d of datosFiltrados) {
+                    let nom = NOMBRES_CULTO[d.sede] || formatearSede(d.sede);
+                    let c = porCulto[nom] || (porCulto[nom] = { total: 0, kids: 0 });
+                    c.total += d.totalGeneral || 0;
+                    c.kids += (d.totalKV || 0) + (d.totalKM || 0);
+                }
+                let nombresCulto = Object.keys(porCulto).sort(function (a, b) {
+                    let ia = ORDEN_CULTO.indexOf(a), ib = ORDEN_CULTO.indexOf(b);
+                    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+                });
+                let detalle = nombresCulto.map(function (n) {
+                    let c = porCulto[n];
+                    return `*${n}*\nAsistentes: ${c.total - c.kids} | Kids: ${c.kids} | Total: ${c.total}`;
+                }).join('\n\n');
+                let totalGen = domT + nextT;
+                const SEP = '-------------------------------------------';
+                let msg = `*AGUA VIVA HUANCAYO*\n*REPORTE ${semana}*\n*${fecha}*\n\n` +
+                    (detalle ? `*POR CULTO*\n\n${detalle}\n\n${SEP}\n\n` : '') +
+                    `*RESUMEN*\n*NEXT:* ${nextT}\nHombres: ${nextH} | Mujeres: ${nextM}\n\n*DOMINGO:* ${domT}\nHombres: ${domH} | Mujeres: ${domM}\n\n*KIDS:* ${kidsT}\nNiños: ${kidsH} | Niñas: ${kidsM}\n\n${SEP}\n\n` +
+                    `*TOTAL GENERAL:* ${totalGen}\nAsistentes: ${totalGen - kidsT} | Kids: ${kidsT}`;
                 window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
             };
         }
@@ -428,7 +459,7 @@
                 let badge = d.origen === 'invitado'
                     ? '<span class="badge-origen badge-inv">Invitado</span>'
                     : (d.origen === 'admin' ? '<span class="badge-origen badge-adm">Admin</span>' : '');
-                let acciones = `<button class="btn btn-secondary" style="padding: 5px 10px; font-size:11px; margin-right:4px;" onclick="abrirEditar('${d.firebaseId}')">Editar</button>
+                let acciones = !esAdmin ? '<span style="font-size:11px;color:#6c7a8a;">Solo lectura</span>' : `<button class="btn btn-secondary" style="padding: 5px 10px; font-size:11px; margin-right:4px;" onclick="abrirEditar('${d.firebaseId}')">Editar</button>
                                <button class="btn btn-secondary" style="padding: 5px 10px; font-size:11px; color:var(--danger);" onclick="eliminarRegistro('${d.firebaseId}')">Eliminar</button>`;
                 html += `<tr>
                     <td><strong>${d.fecha}</strong></td>
@@ -631,7 +662,7 @@
 
         function cargarUsuario() {
             document.getElementById('userName').innerText = usuarioActual.nombre || 'Administrador';
-            document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : ' Líder de Sede';
+            document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : 'Pastor';
             document.getElementById('userAvatar').innerText = (usuarioActual.nombre || 'A').charAt(0).toUpperCase();
         }
 

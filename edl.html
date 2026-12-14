@@ -556,9 +556,10 @@
         const esAdmin = usuarioActual.rol === 'admin';
         const esInvitado = usuarioActual.rol === 'invitado';
         const esVoces = usuarioActual.rol === 'voces';   // registra y ve inscripciones; no edita/borra ni ve Observaciones
-        if (!esAdmin && !esInvitado && !esVoces) { window.location.href = 'index.html'; }
+        const esPastor = usuarioActual.rol === 'pastor'; // solo mira todo; no registra, no edita, no borra
+        if (!esAdmin && !esInvitado && !esVoces && !esPastor) { window.location.href = 'index.html'; }
         document.getElementById('userName').innerText = esAdmin ? usuarioActual.nombre : usuarioActual.nombre;
-        document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : 'Invitado');
+        document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : (esPastor ? 'Pastor' : 'Invitado'));
         document.getElementById('userAvatar').innerText = (usuarioActual.nombre || 'A').charAt(0).toUpperCase();
 
         if (esVoces) {
@@ -567,7 +568,12 @@
             document.head.appendChild(stVoces);
         }
         // Show/hide admin and guest sections
-        if (esAdmin || esVoces) {
+        if (esPastor) {
+            window.addEventListener('load', function () {
+                document.querySelectorAll('[onclick*="abrirModal"], [onclick*="importar"]').forEach(function (el) { el.style.display = 'none'; });
+            });
+        }
+        if (esAdmin || esVoces || esPastor) {
             document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
             document.querySelectorAll('.guest-only').forEach(el => el.style.display = 'none');
         } else if (esInvitado) {
@@ -706,12 +712,12 @@
             // Lista para invitados (y base del admin): ciclo actual, solo abiertos para invitados
             const lista = [];
             cursosDe(CICLO_ACTUAL).forEach(c => {
-                if (!esAdmin && !esVoces && cursoCerrado(c)) return;   // solo invitados: cerró al terminar su 2ª clase
+                if (!esAdmin && !esVoces && !esPastor && cursoCerrado(c)) return;   // solo invitados: cerró al terminar su 2ª clase
                 abiertos++;
                 lista.push({ c: c, etiqueta: c.nombre });
             });
             // Admin: también los cursos de ciclos anteriores que no estén en el actual
-            if (esAdmin || esVoces) {
+            if (esAdmin || esVoces || esPastor) {
                 const ids = {};
                 lista.forEach(x => { ids[x.c.id] = true; });
                 Object.keys(CURSOS_POR_CICLO).forEach(ciclo => {
@@ -1128,7 +1134,7 @@
                     </td>
                     <td class="solo-admin-col" style="min-width:160px;max-width:260px;white-space:normal;"><span style="font-size:11.5px;color:var(--text-primary);" title="${escAttr(i.observaciones || '')}">${i.observaciones ? escHtml(i.observaciones) : '<span style="color:var(--text-secondary);">-</span>'}</span></td>
                     <td><span style="font-size:11.5px;color:var(--text-secondary);">${i.creadoPor || '-'}</span></td>
-                    <td>${esVoces ? '<span style="font-size:11px;color:var(--text-secondary);">Solo lectura</span>' : `
+                    <td>${(esVoces || esPastor) ? '<span style="font-size:11px;color:var(--text-secondary);">Solo lectura</span>' : `
                         <button class="action-btn btn-edit btn" style="padding:6px;border-radius:6px;" onclick="editarInscripcion('${i.id}')" title="Editar"><i data-lucide="edit" style="width:14px;height:14px;"></i></button>
                         ${i.estadoPago === 'Canceló'
                             ? `<button class="action-btn btn-cancel btn" style="padding:6px;border-radius:6px;" onclick="toggleEstadoPago('${i.id}','Debe')" title="Cancelar inscripción"><i data-lucide="x-circle" style="width:14px;height:14px;"></i></button>`

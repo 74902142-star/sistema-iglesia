@@ -24,6 +24,12 @@ const Auth = {
         return u && u.rol === 'voces';
     },
 
+    /** Pastor: solo mira (asistencia de cultos, inscritos de EDL y notas). No edita nada. */
+    esPastor() {
+        const u = this.getUsuario();
+        return u && u.rol === 'pastor';
+    },
+
     /** Nombre y apellido obligatorios (mínimo dos palabras). 'tutor' y 'edl' siguen siendo accesos de módulo. */
     nombreValido(n) {
         var t = String(n || '').trim().replace(/\s+/g, ' ');
@@ -156,6 +162,20 @@ document.addEventListener('DOMContentLoaded', function () {
         if (u && u.rol === 'voces') {
             ['nav-dashboard', 'nav-registro', 'nav-anfitriones', 'nav-creativos', 'nav-kids',
              'nav-lideres', 'nav-aula', 'nav-config'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+        }
+    } catch (e) { }
+});
+
+// Usuario "pastor": solo mira. En el menú ve Dashboard (asistencia de cultos), EDL y Registro de Notas.
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        var u = Auth.getUsuario();
+        if (u && u.rol === 'pastor') {
+            ['nav-registro', 'nav-anfitriones', 'nav-creativos', 'nav-kids', 'nav-lideres',
+             'nav-aula', 'nav-config', 'nav-eventos', 'nav-libreria', 'nav-editor'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.style.display = 'none';
             });
