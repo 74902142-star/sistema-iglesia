@@ -75,7 +75,8 @@ const Auth = {
 // - Se guarda la hora de la última actividad. Si al abrir o volver a la página
 //   pasaron más de 2 minutos (aunque el celular haya congelado la página), se cierra la sesión.
 (function () {
-    var TIMEOUT_MS = 2 * 60 * 1000; // 2 minutos
+    var TIMEOUT_BASE = 2 * 60 * 1000;      // 2 minutos (todas las cuentas)
+    var TIMEOUT_PASTOR = 10 * 60 * 1000;   // 10 minutos (cuenta del pastor, que proyecta el dashboard)
     var CLAVE = 'ultimaActividad';
     var timer = null;
     var ultimaEscritura = 0;
@@ -84,6 +85,13 @@ const Auth = {
 
     function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function haySesion() { return !!leer('usuarioActual'); }
+    function tiempoLimite() {
+        try {
+            var u = JSON.parse(leer('usuarioActual') || '{}') || {};
+            if (u.rol === 'pastor' || String(u.email || '').toLowerCase() === 'aguaviva.hyo@gmail.com') return TIMEOUT_PASTOR;
+        } catch (e) { }
+        return TIMEOUT_BASE;
+    }
 
     function irAlInicio() {
         if (!esPublica) location.replace('index.html');
@@ -103,7 +111,7 @@ const Auth = {
     function vencida() {
         if (!haySesion()) return false;
         var t = parseInt(leer(CLAVE), 10);
-        return !t || (Date.now() - t) > TIMEOUT_MS;
+        return !t || (Date.now() - t) > tiempoLimite();
     }
 
     function marcar(forzar) {
@@ -116,7 +124,7 @@ const Auth = {
 
     function armar() {
         clearTimeout(timer);
-        if (haySesion()) timer = setTimeout(revisar, TIMEOUT_MS + 500);
+        if (haySesion()) timer = setTimeout(revisar, tiempoLimite() + 500);
     }
 
     function revisar() {
