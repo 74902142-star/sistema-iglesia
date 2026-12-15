@@ -177,7 +177,17 @@
                             Varones vs Mujeres</h3>
                         <canvas id="chartGenero"></canvas>
                     </div>
+                    <div class="section-card" style="margin-bottom:0;">
+                        <h3 style="font-size:14px; font-weight:600; color:var(--text-secondary); margin-bottom:16px;">
+                            Tendencia semanal por sede</h3>
+                        <canvas id="chartSedesSemana"></canvas>
+                    </div>
                 </div>
+                <style>
+                    .charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px; }
+                    .charts-grid canvas { max-height: 300px !important; }
+                    @media (max-width: 760px) { .charts-grid { grid-template-columns: 1fr !important; } }
+                </style>
 
                 <!-- Historial -->
                 <div class="section-card">
@@ -235,7 +245,7 @@
         let esAdmin = Auth.esAdmin();   // el pastor solo mira
         let registros = [];
         let datosFiltrados = [];
-        let chartSedes, chartTendencia, chartGenero;
+        let chartSedes, chartTendencia, chartGenero, chartSedesSemana;
         let registroEditando = null;
 
         // Lectura de datos: firestoreGetREST viene de supabase.js (Supabase)
@@ -259,9 +269,24 @@
                 'san_carlos_5pm': 'San Carlos 5pm', 'san_carlos_7pm': 'San Carlos 7pm',
                 'el_tambo_12pm': 'El Tambo 12pm', 'el_tambo_6pm': 'El Tambo 6pm',
                 'chupaca_6pm': 'Chupaca 6pm', 'jauja': 'Jauja', 'belen': 'Belén',
-                'transformando_ciudades': 'Transformando Ciudades'
+                'transformando_ciudades': 'Transformando Ciudades',
+                'hyo_10am': 'San Carlos 10am', 'hyo_12pm': 'San Carlos 12pm',
+                'NEXT_5pm': 'San Carlos 5pm', 'NEXT_PLUS_7pm': 'San Carlos 7pm'
             };
             return sedes[sedeId] || sedeId;
+        }
+
+        // Agrupa los cultos por sede (lugar) para las gráficas de crecimiento
+        function grupoSede(sedeId) {
+            const id = String(sedeId || '');
+            if (/^(san_carlos_(10am|12pm)|hyo_)/.test(id)) return 'Huancayo';
+            if (/^(san_carlos_(5pm|7pm)|NEXT)/.test(id)) return 'NEXT';
+            if (id.indexOf('el_tambo') === 0) return 'El Tambo';
+            if (id.indexOf('chupaca') === 0) return 'Chupaca';
+            if (id === 'jauja') return 'Jauja';
+            if (id === 'belen') return 'Belén';
+            if (id === 'transformando_ciudades') return 'Transformando Ciudades';
+            return formatearSede(id);
         }
 
         function obtenerSemana(fecha) {
@@ -476,22 +501,46 @@
             tbody.innerHTML = html;
         }
 
+        function anioValido(d) { return Number(String(d.fecha || d.semana || '').slice(0, 4)) >= 2020; }
+
         function actualizarGraficos() {
             let sedesMap = {};
-            for (let d of datosFiltrados) sedesMap[d.sede] = (sedesMap[d.sede] || 0) + d.totalGeneral;
+            for (let d of datosFiltrados) { const k = formatearSede(d.sede); sedesMap[k] = (sedesMap[k] || 0) + d.totalGeneral; }
             const OPC_ANIM = { animation: { duration: 1000, easing: 'easeOutQuart' }, plugins: { legend: { labels: { usePointStyle: true, font: { family: 'Source Sans 3', weight: '600' } } }, tooltip: { backgroundColor: '#1b335f', padding: 12, cornerRadius: 10, titleFont: { weight: '700' } } }, scales: undefined };
             if (chartSedes) chartSedes.destroy();
             chartSedes = new Chart(document.getElementById('chartSedes'), {
-                type: 'bar', data: { labels: Object.keys(sedesMap).map(s => formatearSede(s)), datasets: [{ label: 'Asistentes', data: Object.values(sedesMap), backgroundColor: ['#2a4f8f', '#4fc3f0', '#46d1ab', '#26488a', '#7fb2e8', '#2fae93', '#1b335f', '#9edcf8'], hoverBackgroundColor: '#ffb703', borderRadius: 12, borderSkipped: false, maxBarThickness: 56 }] },
+                type: 'bar', data: { labels: Object.keys(sedesMap), datasets: [{ label: 'Asistentes', data: Object.values(sedesMap), backgroundColor: ['#2a4f8f', '#4fc3f0', '#46d1ab', '#26488a', '#7fb2e8', '#2fae93', '#1b335f', '#9edcf8'], hoverBackgroundColor: '#ffb703', borderRadius: 12, borderSkipped: false, maxBarThickness: 56 }] },
                 options: Object.assign({ responsive: true, maintainAspectRatio: true, aspectRatio: 1.5 }, OPC_ANIM)
             });
             // Trend chart: use ALL data (unfiltered)
             let semanasMapTotal = {};
-            for (let d of registros) semanasMapTotal[d.semana] = (semanasMapTotal[d.semana] || 0) + d.totalGeneral;
+            for (let d of registros) if (anioValido(d)) semanasMapTotal[d.semana] = (semanasMapTotal[d.semana] || 0) + d.totalGeneral;
             let semanasOrdenadasTotal = Object.keys(semanasMapTotal).sort();
             if (chartTendencia) chartTendencia.destroy();
             chartTendencia = new Chart(document.getElementById('chartTendencia'), {
                 type: 'line', data: { labels: semanasOrdenadasTotal, datasets: [{ label: 'Asistencia total', data: semanasOrdenadasTotal.map(s => semanasMapTotal[s]), borderColor: '#2a4f8f', borderWidth: 3, backgroundColor: 'rgba(79,195,240,0.18)', fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 8, pointBackgroundColor: '#fff', pointBorderColor: '#2a4f8f', pointBorderWidth: 2 }] },
+                options: Object.assign({ responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, interaction: { mode: 'index', intersect: false } }, OPC_ANIM)
+            });
+            // Tendencia semanal por sede (todos los datos, una línea por sede)
+            const COLORES_SEDE = { 'Huancayo': '#2a4f8f', 'NEXT': '#1b335f', 'El Tambo': '#2fae93', 'Chupaca': '#ffb703', 'Jauja': '#9b6fd1', 'Belén': '#e76f51', 'Transformando Ciudades': '#4fc3f0' };
+            let porSedeSem = {};
+            for (let d of registros) {
+                if (!anioValido(d)) continue;
+                const g = grupoSede(d.sede);
+                (porSedeSem[g] = porSedeSem[g] || {})[d.semana] = ((porSedeSem[g] || {})[d.semana] || 0) + d.totalGeneral;
+            }
+            const sedesOrden = Object.keys(porSedeSem).sort((a, b) => Object.keys(COLORES_SEDE).indexOf(a) - Object.keys(COLORES_SEDE).indexOf(b));
+            if (chartSedesSemana) chartSedesSemana.destroy();
+            chartSedesSemana = new Chart(document.getElementById('chartSedesSemana'), {
+                type: 'line',
+                data: {
+                    labels: semanasOrdenadasTotal,
+                    datasets: sedesOrden.map(g => ({
+                        label: g, data: semanasOrdenadasTotal.map(w => porSedeSem[g][w] === undefined ? null : porSedeSem[g][w]),
+                        borderColor: COLORES_SEDE[g] || '#6c7a8a', backgroundColor: COLORES_SEDE[g] || '#6c7a8a',
+                        borderWidth: 2.5, tension: 0.35, pointRadius: 2.5, pointHoverRadius: 6, spanGaps: true
+                    }))
+                },
                 options: Object.assign({ responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, interaction: { mode: 'index', intersect: false } }, OPC_ANIM)
             });
             let totalV = datosFiltrados.reduce((s, d) => s + d.totalVarones, 0);
