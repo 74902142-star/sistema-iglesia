@@ -180,6 +180,9 @@
                     <div class="section-card" style="margin-bottom:0;">
                         <h3 style="font-size:14px; font-weight:600; color:var(--text-secondary); margin-bottom:16px;">
                             Tendencia semanal por sede</h3>
+                        <select id="filtroSedeTendencia" aria-label="Elegir sede" style="width:100%; margin-bottom:12px; padding:9px 12px; border:1px solid #d5deea; border-radius:10px; font:600 13px 'Source Sans 3', sans-serif; color:#1b335f; background:#fff;">
+                            <option value="">Todas las sedes</option>
+                        </select>
                         <canvas id="chartSedesSemana"></canvas>
                     </div>
                 </div>
@@ -501,7 +504,32 @@
             tbody.innerHTML = html;
         }
 
+        let TEND = null;
         function anioValido(d) { return Number(String(d.fecha || d.semana || '').slice(0, 4)) >= 2020; }
+        const COLORES_SEDE = { 'Huancayo': '#2a4f8f', 'NEXT': '#1b335f', 'El Tambo': '#2fae93', 'Chupaca': '#ffb703', 'Jauja': '#9b6fd1', 'Belén': '#e76f51', 'Transformando Ciudades': '#4fc3f0' };
+        const COLORES_CULTO = ['#2a4f8f', '#4fc3f0', '#46d1ab', '#ffb703'];
+
+        function dibujarTendenciaSedes() {
+            if (!TEND) return;
+            const g = document.getElementById('filtroSedeTendencia').value;
+            const serie = (mapa) => TEND.semanas.map(w => mapa[w] === undefined ? null : mapa[w]);
+            const base = { borderWidth: 2.5, tension: 0.35, pointRadius: 2.5, pointHoverRadius: 6, spanGaps: true };
+            let datasets;
+            if (!g) {
+                datasets = Object.keys(TEND.porSede).sort((x, y) => Object.keys(COLORES_SEDE).indexOf(x) - Object.keys(COLORES_SEDE).indexOf(y)).map(n =>
+                    Object.assign({ label: n, data: serie(TEND.porSede[n]), borderColor: COLORES_SEDE[n] || '#6c7a8a', backgroundColor: COLORES_SEDE[n] || '#6c7a8a' }, base));
+            } else {
+                const col = COLORES_SEDE[g] || '#2a4f8f';
+                datasets = [Object.assign({ label: g + ' (total)', data: serie(TEND.porSede[g]), borderColor: col, backgroundColor: col + '2e', fill: true, borderWidth: 3.5, tension: 0.35, pointRadius: 3.5, pointHoverRadius: 7, spanGaps: true })];
+                const cultos = Object.keys(TEND.porCulto[g] || {});
+                if (cultos.length > 1) cultos.forEach((c, i) => datasets.push(Object.assign({ label: c, data: serie(TEND.porCulto[g][c]), borderColor: COLORES_CULTO[(i + 1) % COLORES_CULTO.length], backgroundColor: COLORES_CULTO[(i + 1) % COLORES_CULTO.length], borderDash: [6, 4] }, base, { borderWidth: 2 })));
+            }
+            if (chartSedesSemana) chartSedesSemana.destroy();
+            chartSedesSemana = new Chart(document.getElementById('chartSedesSemana'), {
+                type: 'line', data: { labels: TEND.semanas, datasets },
+                options: Object.assign({ responsive: true, maintainAspectRatio: true, aspectRatio: 1.35, interaction: { mode: 'index', intersect: false } }, TEND.opc)
+            });
+        }
 
         function actualizarGraficos() {
             let sedesMap = {};
@@ -521,28 +549,24 @@
                 type: 'line', data: { labels: semanasOrdenadasTotal, datasets: [{ label: 'Asistencia total', data: semanasOrdenadasTotal.map(s => semanasMapTotal[s]), borderColor: '#2a4f8f', borderWidth: 3, backgroundColor: 'rgba(79,195,240,0.18)', fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 8, pointBackgroundColor: '#fff', pointBorderColor: '#2a4f8f', pointBorderWidth: 2 }] },
                 options: Object.assign({ responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, interaction: { mode: 'index', intersect: false } }, OPC_ANIM)
             });
-            // Tendencia semanal por sede (todos los datos, una línea por sede)
-            const COLORES_SEDE = { 'Huancayo': '#2a4f8f', 'NEXT': '#1b335f', 'El Tambo': '#2fae93', 'Chupaca': '#ffb703', 'Jauja': '#9b6fd1', 'Belén': '#e76f51', 'Transformando Ciudades': '#4fc3f0' };
-            let porSedeSem = {};
+            // Tendencia semanal por sede (todos los datos; el filtro elige una sede)
+            TEND = { semanas: semanasOrdenadasTotal, opc: OPC_ANIM, porSede: {}, porCulto: {} };
             for (let d of registros) {
                 if (!anioValido(d)) continue;
-                const g = grupoSede(d.sede);
-                (porSedeSem[g] = porSedeSem[g] || {})[d.semana] = ((porSedeSem[g] || {})[d.semana] || 0) + d.totalGeneral;
+                const g = grupoSede(d.sede), c = formatearSede(d.sede);
+                const ps = (TEND.porSede[g] = TEND.porSede[g] || {});
+                ps[d.semana] = (ps[d.semana] || 0) + d.totalGeneral;
+                const pc = (TEND.porCulto[g] = TEND.porCulto[g] || {});
+                const cc = (pc[c] = pc[c] || {});
+                cc[d.semana] = (cc[d.semana] || 0) + d.totalGeneral;
             }
-            const sedesOrden = Object.keys(porSedeSem).sort((a, b) => Object.keys(COLORES_SEDE).indexOf(a) - Object.keys(COLORES_SEDE).indexOf(b));
-            if (chartSedesSemana) chartSedesSemana.destroy();
-            chartSedesSemana = new Chart(document.getElementById('chartSedesSemana'), {
-                type: 'line',
-                data: {
-                    labels: semanasOrdenadasTotal,
-                    datasets: sedesOrden.map(g => ({
-                        label: g, data: semanasOrdenadasTotal.map(w => porSedeSem[g][w] === undefined ? null : porSedeSem[g][w]),
-                        borderColor: COLORES_SEDE[g] || '#6c7a8a', backgroundColor: COLORES_SEDE[g] || '#6c7a8a',
-                        borderWidth: 2.5, tension: 0.35, pointRadius: 2.5, pointHoverRadius: 6, spanGaps: true
-                    }))
-                },
-                options: Object.assign({ responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, interaction: { mode: 'index', intersect: false } }, OPC_ANIM)
-            });
+            const sel = document.getElementById('filtroSedeTendencia');
+            const previa = sel.value;
+            const sedesLista = Object.keys(TEND.porSede).sort((x, y) => Object.keys(COLORES_SEDE).indexOf(x) - Object.keys(COLORES_SEDE).indexOf(y));
+            sel.innerHTML = '<option value="">Todas las sedes</option>' + sedesLista.map(g => '<option value="' + g + '">' + g + '</option>').join('');
+            sel.value = sedesLista.indexOf(previa) !== -1 ? previa : '';
+            sel.onchange = dibujarTendenciaSedes;
+            dibujarTendenciaSedes();
             let totalV = datosFiltrados.reduce((s, d) => s + d.totalVarones, 0);
             let totalM = datosFiltrados.reduce((s, d) => s + d.totalMujeres, 0);
             if (chartGenero) chartGenero.destroy();
