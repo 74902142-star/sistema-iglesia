@@ -30,10 +30,10 @@ const Auth = {
         return u && u.rol === 'pastor';
     },
 
-    /** Nombre y apellido obligatorios (mínimo dos palabras). 'tutor' y 'edl' siguen siendo accesos de módulo. */
+    /** Nombre y apellido obligatorios (mínimo dos palabras). 'tutor', 'edl' y 'maestro' siguen siendo accesos de módulo. */
     nombreValido(n) {
         var t = String(n || '').trim().replace(/\s+/g, ' ');
-        if (/^(tutor|edl)$/i.test(t)) return true;
+        if (/^(tutor|edl|maestro)$/i.test(t)) return true;
         return t.split(' ').filter(function (w) { return w.length >= 2; }).length >= 2;
     },
 

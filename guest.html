@@ -229,7 +229,7 @@
         </button>
     </div>
 
-    <script src="auth.js?v=15"></script>
+    <script src="auth.js?v=16"></script>
     <script>
         // Init Lucide
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -240,11 +240,11 @@
         }
         document.getElementById('userName').textContent = user.nombre || 'Invitado';
 
-        // Tutor/tutor/EDL → solo Registro de Notas
+        // Tutor/maestro/EDL → solo Registro de Notas
         // Otro nombre → Conteo + Inscripción (sin Notas)
         function esNombreTutorOEdl(n) {
             var s = String(n || '').toLowerCase().trim();
-            return s === 'tutor' || s === 'edl';
+            return s === 'tutor' || s === 'edl' || s === 'maestro';
         }
         function forzarTarjetas() {
             var esTutor = esNombreTutorOEdl(user && user.nombre);
