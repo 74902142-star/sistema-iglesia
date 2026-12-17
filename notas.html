@@ -556,6 +556,9 @@
         // Admin/voces: ¿pueden editar en general? (para ocultar botones de guardar)
         function puedeEditarNotasGlobal() { return verTodo ? esEditorNotas : true; }
 
+        // La coordinadora (voces) solo puede editar la nota de TRABAJO final; lo demas sigue en solo lectura
+        function puedeEditarCampo(el) { return puedeEditar() || (esVoces && !!el && el.dataset && el.dataset.field === 'trabajoFinal'); }
+
         function puedeEditar() {
             if (esAdmin) return esEditorNotas;   // solo Jhon edita notas
             if (esVoces || esPastor) return false;           // solo lectura
@@ -772,8 +775,8 @@
             const el = document.getElementById('tutorBadge');
             if (!el) return;
             if (verTodo) {
-                el.innerHTML = (esVoces ? ' ' : ' ') + esc(usuarioActual.nombre || 'Admin') + (puedeEditarNotasGlobal() ? '' : ' · solo lectura');
-                el.className = puedeEditarNotasGlobal() ? 'ng-badge ok' : 'ng-badge info';
+                el.innerHTML = (esVoces ? ' ' : ' ') + esc(usuarioActual.nombre || 'Admin') + (puedeEditarNotasGlobal() || esVoces ? '' : ' · solo lectura');
+                el.className = (puedeEditarNotasGlobal() || esVoces) ? 'ng-badge ok' : 'ng-badge info';
                 return;
             }
             const lista = listaCursosTutor();
@@ -1248,7 +1251,7 @@
             camposVisibles().forEach(function (k) {
                 const v = f[k];
                 h += '<td class="td-num" style="text-align:center"><input type="number" class="ng-num" data-field="' + k +
-                    '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + ((edit && (k !== 'examenFinal' || esEditorNotas)) ? '' : ' disabled') + (k === 'examenFinal' && !esEditorNotas ? ' title="La nota de examen solo la edita el administrador"' : '') + '></td>';
+                    '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + (((edit || (esVoces && k === 'trabajoFinal')) && (k !== 'examenFinal' || esEditorNotas)) ? '' : ' disabled') + (k === 'examenFinal' && !esEditorNotas ? ' title="La nota de examen solo la edita el administrador"' : '') + '></td>';
             });
             if (calc) {
                 h += '<td class="calc" data-calc="crec">—</td>' +
@@ -1324,7 +1327,7 @@
 
         document.getElementById('tbodyNotas').addEventListener('input', function (e) {
             const f = filaDeEvento(e);
-            if (!f || !puedeEditar()) return;
+            if (!f || !puedeEditarCampo(e.target)) return;
             aplicarCambio(e.target, f);
             if (verCalculo()) { actualizarFila(f); actualizarChips(); }
             programarGuardado(f);
@@ -1332,7 +1335,7 @@
 
         document.getElementById('tbodyNotas').addEventListener('change', function (e) {
             const f = filaDeEvento(e);
-            if (!f || !puedeEditar()) return;
+            if (!f || !puedeEditarCampo(e.target)) return;
             if (e.target.classList.contains('ng-num')) {
                 const v = num(e.target.value);
                 f[e.target.dataset.field] = v;
@@ -1460,10 +1463,19 @@
         }
 
         async function guardarFila(f) {
-            if (!puedeEditar()) return;   // solo lectura: nunca escribe
+            if (!puedeEditar() && !esVoces) return;   // solo lectura: nunca escribe
             const r = filaARegistro(f);
             guardarLocal(r);
             try {
+                if (esVoces) {
+                    // Voces solo toca el trabajo final: se actualiza ese campo y nada mas (no pisa asistencia ni examen)
+                    const hecho = await SB.request('/rest/v1/notas?id=eq.' + encodeURIComponent(r.id), {
+                        method: 'PATCH', headers: { 'Prefer': 'return=representation' },
+                        body: JSON.stringify({ trabajoFinal: r.trabajoFinal, actualizado: r.actualizado, registradoPor: r.registradoPor })
+                    });
+                    if (hecho && hecho.length) { syncOk = true; actualizarSync(); return; }
+                    // la fila aun no existe en la nube: se crea completa (no hay nada que pisar)
+                }
                 await SB.request('/rest/v1/notas?on_conflict=id', {
                     method: 'POST',
                     headers: { 'Prefer': 'resolution=merge-duplicates' },
