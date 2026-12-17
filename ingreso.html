@@ -117,16 +117,17 @@
                                 <i data-lucide="map-pin" style="width:18px; height:18px; color:var(--text-muted);"></i>
                                 <select id="sede" class="premium-input" required>
                                     <option value="">Seleccionar</option>
-                                    <option value="hyo_10am">Huancayo - 10am </option>
-                                    <option value="hyo_12pm">Huancayo - 12pm </option>
-                                    <option value="NEXT_5pm">NEXT - 5pm </option>
-                                    <option value="NEXT_PLUS_7pm">NEXT PLUS - 7pm </option>
-                                    <option value="el_tambo_12pm">El Tambo - 12pm </option>
-                                    <option value="el_tambo_6pm">El Tambo - 6pm </option>
-                                    <option value="chupaca_6pm">Chupaca - 6pm </option>
-                                    <option value="jauja">Jauja - 10am </option>
-                                    <option value="belen">Belén - Tu Casa </option>
-                                    <option value="transformando_ciudades">Transformando Ciudades </option>
+                                    <option value="NEXT_5pm">NEXT - 5pm</option>
+                                    <option value="NEXT_PLUS_7pm">NEXT PLUS - 7pm</option>
+                                    <option value="jauja_next">Jauja NEXT - 4pm</option>
+                                    <option value="chupaca_6pm">Chupaca - 6pm</option>
+                                    <option value="hyo_10am">Huancayo - 10am</option>
+                                    <option value="hyo_12pm">Huancayo - 12pm</option>
+                                    <option value="el_tambo_12pm">El Tambo - 12pm</option>
+                                    <option value="el_tambo_6pm">El Tambo - 6pm</option>
+                                    <option value="jauja">Jauja - 10am</option>
+                                    <option value="belen">Iglesia Belén</option>
+                                    <option value="transformando_ciudades">Transformando Ciudades</option>
                                 </select>
                             </div>
                         </div>
@@ -302,12 +303,24 @@
             return col;
         }
 
+        // Cultos sin niños: no se muestran Kids ni Maestros Kids
+        const SEDES_SIN_KIDS = ['NEXT_5pm', 'NEXT_PLUS_7pm', 'el_tambo_6pm', 'jauja_next'];
+
+        function aplicarSedeKids() {
+            const sinKids = SEDES_SIN_KIDS.indexOf(document.getElementById('sede').value) >= 0;
+            document.querySelectorAll('[data-solo-kids]').forEach(card => {
+                card.style.display = sinKids ? 'none' : '';
+                if (sinKids) card.querySelectorAll('input[type=number]').forEach(i => { i.value = '0'; });
+            });
+        }
+
         function cargarFormulario() {
             const ministeriosContainer = document.getElementById('ministeriosContainer');
             ministeriosContainer.innerHTML = '';
             ministerios.forEach(m => {
                 const card = document.createElement('div');
                 card.className = 'ministerio-card';
+                if (m.id === 'maestros') card.setAttribute('data-solo-kids', '1');
                 card.innerHTML = `<div class="ministerio-nombre">
                     <span class="ministerio-icon-circle"><i data-lucide="${m.icono}" style="width:16px; height:16px;"></i></span>
                     ${m.nombre}
@@ -322,6 +335,7 @@
             asistentes.forEach(a => {
                 const card = document.createElement('div');
                 card.className = 'asistente-card';
+                if (a.id === 'kids') card.setAttribute('data-solo-kids', '1');
                 const labels = a.id === 'kids' ? ['Niños', 'Niñas'] : ['Varones', 'Mujeres'];
                 const subText = a.id === 'kids' ? 'Niños y bebés' : 'Hombres y mujeres';
 
@@ -349,7 +363,10 @@
                 asistentesContainer.appendChild(card);
             });
             if (typeof lucide !== 'undefined') lucide.createIcons();
+            aplicarSedeKids();
         }
+
+        document.getElementById('sede').addEventListener('change', aplicarSedeKids);
 
         function obtenerDatos() {
             const datos = { fecha: document.getElementById('fecha').value, sede: document.getElementById('sede').value, ministerios: {}, asistentes: {} };

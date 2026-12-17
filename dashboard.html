@@ -271,10 +271,11 @@
                 'san_carlos_10am': 'San Carlos 10am', 'san_carlos_12pm': 'San Carlos 12pm',
                 'san_carlos_5pm': 'San Carlos 5pm', 'san_carlos_7pm': 'San Carlos 7pm',
                 'el_tambo_12pm': 'El Tambo 12pm', 'el_tambo_6pm': 'El Tambo 6pm',
-                'chupaca_6pm': 'Chupaca 6pm', 'jauja': 'Jauja', 'belen': 'Belén',
+                'chupaca_6pm': 'Chupaca 6pm', 'jauja': 'Jauja', 'belen': 'Iglesia Belén',
                 'transformando_ciudades': 'Transformando Ciudades',
                 'hyo_10am': 'San Carlos 10am', 'hyo_12pm': 'San Carlos 12pm',
-                'NEXT_5pm': 'San Carlos 5pm', 'NEXT_PLUS_7pm': 'San Carlos 7pm'
+                'NEXT_5pm': 'San Carlos 5pm', 'NEXT_PLUS_7pm': 'San Carlos 7pm',
+                'jauja_next': 'Jauja NEXT 4pm'
             };
             return sedes[sedeId] || sedeId;
         }
@@ -283,11 +284,11 @@
         function grupoSede(sedeId) {
             const id = String(sedeId || '');
             if (/^(san_carlos_(10am|12pm)|hyo_)/.test(id)) return 'Huancayo';
-            if (/^(san_carlos_(5pm|7pm)|NEXT)/.test(id)) return 'NEXT';
+            if (/^(san_carlos_(5pm|7pm)|NEXT|jauja_next)/.test(id)) return 'NEXT';
             if (id.indexOf('el_tambo') === 0) return 'El Tambo';
             if (id.indexOf('chupaca') === 0) return 'Chupaca';
             if (id === 'jauja') return 'Jauja';
-            if (id === 'belen') return 'Belén';
+            if (id === 'belen') return 'Iglesia Belén';
             if (id === 'transformando_ciudades') return 'Transformando Ciudades';
             return formatearSede(id);
         }
@@ -405,15 +406,17 @@
         function actualizarReportes() {
             let nextT = 0, nextH = 0, nextM = 0, domT = 0, domH = 0, domM = 0, kidsT = 0, kidsH = 0, kidsM = 0;
             for (let d of datosFiltrados) {
-                let esNext = d.sede.includes('5pm') || d.sede.includes('7pm');
+                let esNext = d.sede.includes('5pm') || d.sede.includes('7pm') || d.sede === 'jauja_next';
+                let kv = d.totalKV || 0, km = d.totalKM || 0;
+                // NEXT: todo lo registrado (asistentes + servidores). DOMINGO: igual pero sin los kids.
                 if (esNext) {
                     nextT += d.totalGeneral; nextH += d.totalVarones; nextM += d.totalMujeres;
                 } else {
-                    domT += d.totalGeneral; domH += d.totalVarones; domM += d.totalMujeres;
+                    domT += d.totalGeneral - kv - km; domH += d.totalVarones - kv; domM += d.totalMujeres - km;
                 }
-                kidsT += (d.totalKV || 0) + (d.totalKM || 0);
-                kidsH += d.totalKV || 0;
-                kidsM += d.totalKM || 0;
+                kidsT += kv + km;
+                kidsH += kv;
+                kidsM += km;
             }
             document.getElementById('reportCards').innerHTML = `
                 <div class="report-card domingo" style="border-left-color:#10b981">
@@ -445,10 +448,10 @@
                     san_carlos_5pm: 'NEXT 5 p. m.', NEXT_5pm: 'NEXT 5 p. m.',
                     san_carlos_7pm: 'NEXT 7 p. m.', NEXT_PLUS_7pm: 'NEXT 7 p. m.',
                     el_tambo_12pm: 'El Tambo 12 p. m.', el_tambo_6pm: 'El Tambo 6 p. m.',
-                    chupaca_6pm: 'Chupaca 6 p. m.', jauja: 'Jauja', belen: 'Belén',
-                    transformando_ciudades: 'Transformando Ciudades'
+                    chupaca_6pm: 'Chupaca 6 p. m.', jauja: 'Jauja', belen: 'Iglesia Belén',
+                    transformando_ciudades: 'Transformando Ciudades', jauja_next: 'Jauja NEXT 4 p. m.'
                 };
-                const ORDEN_CULTO = ['Huancayo 10 a. m.', 'Huancayo 12 p. m.', 'NEXT 5 p. m.', 'NEXT 7 p. m.', 'El Tambo 12 p. m.', 'El Tambo 6 p. m.', 'Chupaca 6 p. m.', 'Jauja', 'Belén', 'Transformando Ciudades'];
+                const ORDEN_CULTO = ['NEXT 5 p. m.', 'NEXT 7 p. m.', 'Jauja NEXT 4 p. m.', 'Chupaca 6 p. m.', 'Huancayo 10 a. m.', 'Huancayo 12 p. m.', 'El Tambo 12 p. m.', 'El Tambo 6 p. m.', 'Jauja', 'Iglesia Belén', 'Transformando Ciudades'];
                 let porCulto = {};
                 for (let d of datosFiltrados) {
                     let nom = NOMBRES_CULTO[d.sede] || formatearSede(d.sede);
@@ -462,14 +465,14 @@
                 });
                 let detalle = nombresCulto.map(function (n) {
                     let c = porCulto[n];
+                    // NEXT y El Tambo 6 p. m. no tienen bloque kids
+                    if (/^NEXT|NEXT 4/.test(n) || n === 'El Tambo 6 p. m.') return `*${n}*\nAsistentes: ${c.total}`;
                     return `*${n}*\nAsistentes: ${c.total - c.kids} | Kids: ${c.kids} | Total: ${c.total}`;
                 }).join('\n\n');
-                let totalGen = domT + nextT;
                 const SEP = '-------------------------------------------';
                 let msg = `*AGUA VIVA HUANCAYO*\n*REPORTE ${semana}*\n*${fecha}*\n\n` +
                     (detalle ? `*POR CULTO*\n\n${detalle}\n\n${SEP}\n\n` : '') +
-                    `*RESUMEN*\n*NEXT:* ${nextT}\nHombres: ${nextH} | Mujeres: ${nextM}\n\n*DOMINGO:* ${domT}\nHombres: ${domH} | Mujeres: ${domM}\n\n*KIDS:* ${kidsT}\nNiños: ${kidsH} | Niñas: ${kidsM}\n\n${SEP}\n\n` +
-                    `*TOTAL GENERAL:* ${totalGen}\nAsistentes: ${totalGen - kidsT} | Kids: ${kidsT}`;
+                    `*RESUMEN*\n*NEXT:* ${nextT}\nHombres: ${nextH} | Mujeres: ${nextM}\n\n*DOMINGO:* ${domT}\nHombres: ${domH} | Mujeres: ${domM}\n\n*KIDS:* ${kidsT}\nNiños: ${kidsH} | Niñas: ${kidsM}`;
                 window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
             };
         }
@@ -506,7 +509,7 @@
 
         let TEND = null;
         function anioValido(d) { return Number(String(d.fecha || d.semana || '').slice(0, 4)) >= 2020; }
-        const COLORES_SEDE = { 'Huancayo': '#2a4f8f', 'NEXT': '#1b335f', 'El Tambo': '#2fae93', 'Chupaca': '#ffb703', 'Jauja': '#9b6fd1', 'Belén': '#e76f51', 'Transformando Ciudades': '#4fc3f0' };
+        const COLORES_SEDE = { 'Huancayo': '#2a4f8f', 'NEXT': '#1b335f', 'El Tambo': '#2fae93', 'Chupaca': '#ffb703', 'Jauja': '#9b6fd1', 'Iglesia Belén': '#e76f51', 'Transformando Ciudades': '#4fc3f0' };
         const COLORES_CULTO = ['#2a4f8f', '#4fc3f0', '#46d1ab', '#ffb703'];
 
         function dibujarTendenciaSedes() {
@@ -589,15 +592,16 @@
             let html = `
                 <div class="form-group"><label>FECHA</label><input type="date" id="editFecha" class="form-control" value="${reg.fecha}"></div>
                 <div class="form-group"><label>SEDE</label><select id="editSede" class="form-select">
-                    <option value="hyo_10am" ${reg.sede === 'hyo_10am' ? 'selected' : ''}>Huancayo 10am</option>
-                    <option value="hyo_12pm" ${reg.sede === 'hyo_12pm' ? 'selected' : ''}>Huancayo - 12pm</option>
                     <option value="NEXT_5pm" ${reg.sede === 'NEXT_5pm' ? 'selected' : ''}>NEXT - 5pm</option>
                     <option value="NEXT_PLUS_7pm" ${reg.sede === 'NEXT_PLUS_7pm' ? 'selected' : ''}>NEXT PLUS - 7pm</option>
+                    <option value="jauja_next" ${reg.sede === 'jauja_next' ? 'selected' : ''}>Jauja NEXT - 4pm</option>
+                    <option value="chupaca_6pm" ${reg.sede === 'chupaca_6pm' ? 'selected' : ''}>Chupaca 6pm</option>
+                    <option value="hyo_10am" ${reg.sede === 'hyo_10am' ? 'selected' : ''}>Huancayo 10am</option>
+                    <option value="hyo_12pm" ${reg.sede === 'hyo_12pm' ? 'selected' : ''}>Huancayo - 12pm</option>
                     <option value="el_tambo_12pm" ${reg.sede === 'el_tambo_12pm' ? 'selected' : ''}>El Tambo 12pm</option>
                     <option value="el_tambo_6pm" ${reg.sede === 'el_tambo_6pm' ? 'selected' : ''}>El Tambo 6pm</option>
-                    <option value="chupaca_6pm" ${reg.sede === 'chupaca_6pm' ? 'selected' : ''}>Chupaca 6pm</option>
                     <option value="jauja" ${reg.sede === 'jauja' ? 'selected' : ''}>Jauja</option>
-                    <option value="belen" ${reg.sede === 'belen' ? 'selected' : ''}>Belén</option>
+                    <option value="belen" ${reg.sede === 'belen' ? 'selected' : ''}>Iglesia Belén</option>
                     <option value="transformando_ciudades" ${reg.sede === 'transformando_ciudades' ? 'selected' : ''}>Transformando Ciudades</option>
                 </select></div>
                 <div class="double-input">
@@ -726,7 +730,7 @@
 
         function inicializarFiltros() {
             let selectSede = document.getElementById('filtroSede');
-            let sedes = ['hyo_10am', 'hyo_12pm', 'NEXT_5pm', 'NEXT_PLUS_7pm', 'el_tambo_12pm', 'el_tambo_6pm', 'chupaca_6pm', 'jauja', 'belen', 'transformando_ciudades'];
+            let sedes = ['NEXT_5pm', 'NEXT_PLUS_7pm', 'jauja_next', 'chupaca_6pm', 'hyo_10am', 'hyo_12pm', 'el_tambo_12pm', 'el_tambo_6pm', 'jauja', 'belen', 'transformando_ciudades'];
             for (let s of sedes) { let opt = document.createElement('option'); opt.value = s; opt.textContent = formatearSede(s); selectSede.appendChild(opt); }
             let selectMes = document.getElementById('filtroMes');
             for (let i = 1; i <= 12; i++) { let opt = document.createElement('option'); opt.value = `2026-${String(i).padStart(2, '0')}`; opt.textContent = `Mes ${i}`; selectMes.appendChild(opt); }
