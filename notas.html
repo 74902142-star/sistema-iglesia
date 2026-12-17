@@ -81,6 +81,10 @@
         .c-alumno .sub { display: block; font-size: 11px; color: #94a3b8; font-weight: 500; margin-top: 1px; }
         .th-ses, .td-ses { width: 56px; min-width: 56px; max-width: 56px; }
         .th-crec, .td-crec { width: 52px; min-width: 52px; max-width: 52px; }
+        /* Modo maestro: solo lista de alumnos y nota del trabajo */
+        body.modo-maestro #semanaBadge, body.modo-maestro #cicloBadge, body.modo-maestro #btnModoEditor, body.modo-maestro #btnActualizar,
+        body.modo-maestro #btnAgregar, body.modo-maestro #btnExcel, body.modo-maestro #chipBox, body.modo-maestro #manualBox,
+        body.modo-maestro #editorPanel, body.modo-maestro .ng-table-head span, body.modo-maestro .ng-hero p { display: none !important; }
         .th-num, .td-num { width: 84px; min-width: 84px; max-width: 84px; }
         th[data-calc="crec"], td.calc[data-calc="crec"] { width: 80px; min-width: 80px; }
         th[data-calc="asist"], td.calc[data-calc="asist"] { width: 72px; min-width: 72px; }
@@ -476,6 +480,23 @@
             ]
         };
 
+        // Maestros de cada curso (los mismos que se muestran en la pagina principal). Solo ponen la nota del trabajo final.
+        const MAESTROS = {
+            disc1: [{ n: 'Christian Quispe', a: ['Cristian Quispe'] }, { n: 'Elizabeth Ceras', a: ['Elisabeth Ceras', 'Elizabet Ceras'] }],
+            disc2: [{ n: 'Israel Moreno', a: [] }, { n: 'Brenda Montenegro', a: [] }],
+            disc3: [{ n: 'Cheme Tacza', a: [] }, { n: 'Linda Jimenez', a: ['Linda Jiménez'] }],
+            lidere1: [{ n: 'Vanesa Torres', a: ['Vanessa Torres'] }],
+            lidere2: [{ n: 'Patricia Perez', a: ['Patricia Pérez'] }],
+            lidere3: [{ n: 'Stephany Jibaja', a: ['Stefany Jibaja', 'Stephanie Jibaja'] }],
+            disc1_next: [{ n: 'Yehezquel Huamaní', a: ['Yehezkel Huamani', 'Ezequiel Huamani'] }, { n: 'Mirian Ortiz', a: ['Miriam Ortiz'] }],
+            disc2_next: [{ n: 'Winnie Ñaupari', a: ['Winie Ñaupari', 'Winny Ñaupari', 'Winnie Naupari'] }, { n: 'Pablo Ñaupari', a: ['Pablo Naupari'] }],
+            disc3_next: [{ n: 'Jhon Smith', a: ['John Smith', 'Jhon Fernandez'] }, { n: 'Daniel Medina', a: [] }],
+            sem_padres: [{ n: 'Yván Burneo', a: ['Yvan Burneo', 'Ivan Burneo'] }, { n: 'Diana Burneo', a: [] }],
+            sem_sanidad: [{ n: 'Yván Burneo', a: ['Yvan Burneo', 'Ivan Burneo'] }, { n: 'Diana Burneo', a: [] }],
+            sem_consejeria: [{ n: 'Yván Burneo', a: ['Yvan Burneo', 'Ivan Burneo'] }, { n: 'Diana Burneo', a: [] }]
+        };
+        let modoMaestro = false;     // true cuando entran con la clave "maestro": solo ven su curso y la nota del trabajo
+
         let cursoActual = null;
         let filas = [];
         let inscripcionesCiclo = [];
@@ -546,6 +567,23 @@
             });
         }
 
+        function nombreMatcheaMaestro(entrada, nombre) {
+            const nu = normNombre(nombre).split(' ').filter(Boolean);
+            if (nu.length < 2) return false;   // piden nombre y apellido
+            const cerca = function (x, y) { return x === y || (Math.min(x.length, y.length) >= 4 && levenshtein(x, y) <= 1); };
+            return [entrada.n].concat(entrada.a || []).map(normNombre).some(function (c) {
+                const p = c.split(' ').filter(Boolean);
+                if (p.length < 2) return false;
+                return cerca(nu[0], p[0]) && nu.slice(1).some(function (t) { return cerca(t, p[p.length - 1]); });
+            });
+        }
+
+        function cursosDeMaestro(nombre) {
+            return CURSOS.filter(function (c) {
+                return (MAESTROS[c.id] || []).some(function (e) { return nombreMatcheaMaestro(e, nombre); });
+            });
+        }
+
         function esTutorDe(cursoId, nombre) {
             if (verTodo) return false;   // admin/voces no se validan como tutor (ver puedeEditar)
             const nom = nombre !== undefined ? nombre : usuarioActual.nombre;
@@ -557,9 +595,12 @@
         function puedeEditarNotasGlobal() { return verTodo ? esEditorNotas : true; }
 
         // La coordinadora (voces) solo puede editar la nota de TRABAJO final; lo demas sigue en solo lectura
-        function puedeEditarCampo(el) { return puedeEditar() || (esVoces && !!el && el.dataset && el.dataset.field === 'trabajoFinal'); }
+        function cursoDelMaestroOk() { return !modoMaestro || cursosDeMaestro(nombreTutor || usuarioActual.nombre).some(function (c) { return c.id === cursoActual; }); }
+        function soloTrabajo() { return esVoces || modoMaestro; }
+        function puedeEditarCampo(el) { return puedeEditar() || (soloTrabajo() && cursoDelMaestroOk() && !!el && el.dataset && el.dataset.field === 'trabajoFinal'); }
 
         function puedeEditar() {
+            if (modoMaestro) return false;   // el maestro nunca edita asistencia, crecimiento ni examen
             if (esAdmin) return esEditorNotas;   // solo Jhon edita notas
             if (esVoces || esPastor) return false;           // solo lectura
             return esTutorDe(cursoActual, nombreTutor || usuarioActual.nombre);
@@ -632,7 +673,9 @@
 
         function verificarPasswordNotas() {
             const input = document.getElementById('notasPasswordInput').value.trim();
+            if (!verTodo && input.toLowerCase() === 'maestro') { entrarComoMaestro(); return; }
             if (input !== PASS_MODULO) {
+                document.getElementById('notasPasswordError').textContent = 'Contraseña o nombre incorrecto';
                 document.getElementById('notasPasswordError').style.display = 'block';
                 document.getElementById('notasPasswordInput').value = '';
                 document.getElementById('notasPasswordInput').focus();
@@ -674,6 +717,27 @@
             iniciarModulo();
         }
 
+        function entrarComoMaestro() {
+            const err = document.getElementById('notasPasswordError');
+            const nom = document.getElementById('notasTutorInput').value.trim();
+            const falla = function (m) { err.style.display = 'block'; err.textContent = m; document.getElementById('notasTutorInput').focus(); };
+            if (nom.split(/\s+/).filter(Boolean).length < 2) return falla(' Escribe tu nombre y un apellido');
+            const cursos = cursosDeMaestro(nom);
+            if (!cursos.length) return falla(' Nombre no registrado como maestro');
+            modoMaestro = true;
+            document.body.classList.add('modo-maestro');
+            if (cursos.length > 1 && !cursoPreseleccionado) { mostrarSelectorCursos(cursos, nom); return; }
+            nombreTutor = nom;
+            usuarioActual.nombre = nom;
+            localStorage.setItem('usuarioActual', JSON.stringify(usuarioActual));
+            document.getElementById('userName').innerText = nom;
+            if (cursoPreseleccionado) cursoActual = cursoPreseleccionado;
+            err.style.display = 'none';
+            document.getElementById('gateCursoBox').style.display = 'none';
+            document.getElementById('notasGate').style.display = 'none';
+            iniciarModulo();
+        }
+
         function mostrarSelectorCursos(cursos, nom) {
             const err = document.getElementById('notasPasswordError');
             err.style.display = 'none';
@@ -691,7 +755,7 @@
                     nombreTutor = nom;
                     usuarioActual.nombre = nom;
                     localStorage.setItem('usuarioActual', JSON.stringify(usuarioActual));
-                    localStorage.setItem('tutorValidado', '1');
+                    if (!modoMaestro) localStorage.setItem('tutorValidado', '1');
                     document.getElementById('userName').innerText = nom;
                     document.getElementById('notasPasswordError').style.display = 'none';
                     document.getElementById('notasGate').style.display = 'none';
@@ -741,7 +805,7 @@
         function listaCursosTutor() {
             if (verTodo) return CURSOS.slice();
             const nom = nombreTutor || usuarioActual.nombre;
-            return cursosDeTutor(nom);
+            return modoMaestro ? cursosDeMaestro(nom) : cursosDeTutor(nom);
         }
 
         function poblarControles() {
@@ -1180,7 +1244,7 @@
             const calc = verCalculo();
             const sem = sesionActual();
             const nSes = sem;
-            const nCols = (calc ? (nSes * 2 + 8) : (nSes * 2 + 3)) - (sinExamen() ? 1 : 0);
+            const nCols = modoMaestro ? 2 : (calc ? (nSes * 2 + 8) : (nSes * 2 + 3)) - (sinExamen() ? 1 : 0);
             if (mensaje) {
                 head.innerHTML = '';
                 tbody.innerHTML = '<tr><td class="ng-empty" colspan="' + nCols + '">' + esc(mensaje) + '</td></tr>';
@@ -1201,6 +1265,9 @@
                 '<th data-calc="cond">Condición</th>';
             r2 += '</tr>';
             head.innerHTML = r1 + r2;
+            if (modoMaestro) {
+                head.innerHTML = '<tr><th class="th-alumno">Alumno</th><th class="th-num">Nota del trabajo</th></tr>';
+            }
 
             if (!filas.length) {
                 tbody.innerHTML = '<tr><td class="ng-empty" colspan="' + nCols + '">' +
@@ -1209,9 +1276,18 @@
                 if (calc) actualizarChips();
                 return;
             }
+            if (modoMaestro) { tbody.innerHTML = filas.map(renderFilaMaestro).join(''); return; }
             tbody.innerHTML = filas.map(renderFila).join('');
             filas.forEach(actualizarFila);
             if (calc) actualizarChips();
+        }
+
+        function renderFilaMaestro(f) {
+            const v = f.trabajoFinal;
+            return '<tr data-key="' + esc(f.key) + '"><td class="c-alumno"><strong>' + esc(f.nombres || '—') + '</strong>' +
+                '<span class="sub">' + (f.dni ? 'DNI ' + esc(f.dni) : 'Sin DNI') + '</span></td>' +
+                '<td class="td-num" style="text-align:center"><input type="number" class="ng-num" data-field="trabajoFinal" min="0" max="20" step="0.5" value="' +
+                (v === null || v === undefined ? '' : v) + '"></td></tr>';
         }
 
         function renderFila(f) {
@@ -1463,11 +1539,11 @@
         }
 
         async function guardarFila(f) {
-            if (!puedeEditar() && !esVoces) return;   // solo lectura: nunca escribe
+            if (!puedeEditar() && !(soloTrabajo() && cursoDelMaestroOk())) return;   // solo lectura: nunca escribe
             const r = filaARegistro(f);
             guardarLocal(r);
             try {
-                if (esVoces) {
+                if (soloTrabajo()) {
                     // Voces solo toca el trabajo final: se actualiza ese campo y nada mas (no pisa asistencia ni examen)
                     const hecho = await SB.request('/rest/v1/notas?id=eq.' + encodeURIComponent(r.id), {
                         method: 'PATCH', headers: { 'Prefer': 'return=representation' },
