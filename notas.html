@@ -373,6 +373,7 @@
                     <div class="ng-legend" id="legendBox" style="display:none">
                         <h4>Cómo se calcula la nota</h4>
                         <p>La nota final tiene cuatro partes: <b>Crecimiento espiritual (40 %)</b>, <b>Examen final (25 %)</b>, <b>Trabajo final (20 %)</b> y <b>Asistencia (15 %)</b>. Todo se califica de 0 a 20 y se aprueba con <b>11</b>.</p>
+                        <p style="margin-top:8px"><b>Seminarios.</b> No tienen examen: esa parte no se muestra ni cuenta, y la nota se calcula solo con las demás partes.</p>
                         <ul style="margin:10px 0 0 18px;line-height:1.7">
                             <li><b>Asistencia.</b> Son 9 clases. Cada una vale 20 si asistió, 15 si llegó tarde y 0 si faltó. Tres tardanzas cuentan como una falta.</li>
                             <li><b>Crecimiento espiritual.</b> Cada semana se revisan cuatro cosas: devocionales, servicio, montaña de oración y versículo. La nota de la semana es lo que presentó entre 4, multiplicado por 20. Por ejemplo, si presentó 3 de 4, la semana vale 15. La nota final de esta parte es el promedio de todas las semanas.</li>
@@ -427,6 +428,9 @@
         const VAL_ASIST = { A: 20, T: 15, F: 0 };
         const PESO = { crec: 0.40, examen: 0.25, trabajo: 0.20, asistencia: 0.15 };
         const CAMPOS_NUM = ['trabajoFinal', 'examenFinal'];
+        // Los seminarios no tienen examen: no se muestra y no cuenta en la nota
+        function sinExamen() { return /^sem_/.test(cursoActual || ''); }
+        function camposVisibles() { return sinExamen() ? ['trabajoFinal'] : CAMPOS_NUM; }
         const ITEMS_CREC = [
             { k: 'd', label: 'Devocionales' },
             { k: 's', label: 'Asistencia a su servicio' },
@@ -1141,7 +1145,7 @@
 
             const comps = [];
             if (crec !== null) comps.push([crec, PESO.crec]);
-            const ex = num(f.examenFinal);
+            const ex = sinExamen() ? null : num(f.examenFinal);
             if (ex !== null) comps.push([ex, PESO.examen]);
             const tr = num(f.trabajoFinal);
             if (tr !== null) comps.push([tr, PESO.trabajo]);
@@ -1151,7 +1155,7 @@
             if (comps.length) {
                 const w = comps.reduce(function (s, c) { return s + c[1]; }, 0);
                 prom = comps.reduce(function (s, c) { return s + c[0] * c[1]; }, 0) / w;
-                parcial = w < 0.999;
+                parcial = w < (1 - (sinExamen() ? PESO.examen : 0)) - 0.001;
             }
 
             let nota = prom, condicion = '—';
@@ -1173,7 +1177,7 @@
             const calc = verCalculo();
             const sem = sesionActual();
             const nSes = sem;
-            const nCols = calc ? (nSes * 2 + 8) : (nSes * 2 + 3);
+            const nCols = (calc ? (nSes * 2 + 8) : (nSes * 2 + 3)) - (sinExamen() ? 1 : 0);
             if (mensaje) {
                 head.innerHTML = '';
                 tbody.innerHTML = '<tr><td class="ng-empty" colspan="' + nCols + '">' + esc(mensaje) + '</td></tr>';
@@ -1182,13 +1186,13 @@
             let r1 = '<tr><th rowspan="2" class="c-alumno">Alumno</th>' +
                 '<th colspan="' + nSes + '" class="th-grp th-asist">Asistencia · ' + nSes + ' sesiones (A · T · F)</th>' +
                 '<th colspan="' + nSes + '" class="th-grp th-crec">Crec. Esp. · por sesión</th>' +
-                '<th colspan="2" class="th-grp th-fin">Finales (0-20)</th>';
+                '<th colspan="' + camposVisibles().length + '" class="th-grp th-fin">Finales (0-20)</th>';
             if (calc) r1 += '<th colspan="5" class="th-grp th-calc">Cálculo automático</th>';
             r1 += '</tr>';
             let r2 = '<tr>';
             for (let i = 1; i <= nSes; i++) r2 += '<th class="th-ses" title="Sesión ' + i + ' · asistencia">S' + i + '</th>';
             for (let i = 1; i <= nSes; i++) r2 += '<th class="th-crec" title="Sesión ' + i + ' · crecimiento espiritual (4 items)">' + i + '</th>';
-            r2 += '<th class="th-num">Trabajo</th><th class="th-num">Examen</th>';
+            r2 += '<th class="th-num">Trabajo</th>' + (sinExamen() ? '' : '<th class="th-num">Examen</th>');
             if (calc) r2 += '<th data-calc="crec">Crec. Esp.</th><th data-calc="asist">Asist.</th>' +
                 '<th data-calc="faltas">Faltas</th><th data-calc="prom">Promedio</th>' +
                 '<th data-calc="cond">Condición</th>';
@@ -1241,7 +1245,7 @@
                     ((item || cerrada) ? ' full' : ' empty') + '" data-crec-idx="' + i + '"' + dis + ' ' +
                     'title="Sesión ' + (i + 1) + (bloq ? ' · cerrada' : ' · presentó 1 / no presentó 0') + '">' + etiqueta + '</button></td>';
             }
-            CAMPOS_NUM.forEach(function (k) {
+            camposVisibles().forEach(function (k) {
                 const v = f[k];
                 h += '<td class="td-num" style="text-align:center"><input type="number" class="ng-num" data-field="' + k +
                     '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + ((edit && (k !== 'examenFinal' || esEditorNotas)) ? '' : ' disabled') + (k === 'examenFinal' && !esEditorNotas ? ' title="La nota de examen solo la edita el administrador"' : '') + '></td>';
@@ -1524,7 +1528,7 @@
             const head = ['Alumno', 'DNI'];
             for (let i = 1; i <= sem; i++) head.push('Asist S' + i);
             for (let i = 1; i <= sem; i++) head.push('Crec ' + i);
-            head.push('Trabajo Final', 'Examen Final');
+            head.push('Trabajo Final'); if (!sinExamen()) head.push('Examen Final');
             if (calc) head.push('Crec. Esp.', 'Asistencia', 'Faltas', 'Promedio', 'Condición');
             const rows = [
                 ['REGISTRO DE NOTAS — ' + (curso ? curso.nombre : cursoActual)],
@@ -1547,7 +1551,7 @@
                     else if (sesionCerrada(i)) row.push(0);
                     else row.push('');
                 }
-                CAMPOS_NUM.forEach(function (k) { row.push(f[k] === null || f[k] === undefined ? '' : f[k]); });
+                camposVisibles().forEach(function (k) { row.push(f[k] === null || f[k] === undefined ? '' : f[k]); });
                 if (calc) {
                     const r = calcular(f);
                     row.push(r.crec === null ? '' : Math.round(r.crec * 10) / 10);
@@ -1562,7 +1566,7 @@
                 rows.push([]);
                 rows.push(['A = Asistió (20) · T = Llegó Tarde (15) · F = Faltó (0) · 3 tardías = 1 falta']);
                 rows.push(['Crec. Esp.: 4 items presentó(1)/no presentó(0); nota semanal = (presentados/4)*20; promedio de sesiones vale 40%']);
-                rows.push(['Pesos: Crecimiento Espiritual 40% · Examen Final 25% · Trabajo Final 20% · Asistencia 15%']);
+                rows.push([sinExamen() ? 'Pesos: Crecimiento Espiritual 40% · Trabajo Final 20% · Asistencia 15% (sin examen; se calcula sobre estas partes)' : 'Pesos: Crecimiento Espiritual 40% · Examen Final 25% · Trabajo Final 20% · Asistencia 15%']);
                 rows.push(['1 semana abierta; se cierra domingo 11:59 p.m. (blanco en cerrada = falta/0)']);
                 rows.push(['Con 3 faltas la nota queda en 11.0 · Con más de 3 faltas: Desaprobado · Mínima aprobatoria: 11.0']);
             }

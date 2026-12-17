@@ -468,7 +468,16 @@
             .ph-bi { display: none; } .ph-bd { display: none; }
             .ph-vidrio { flex-direction: column; border-radius: 26px; width: min(300px, 86vw); } .ph-vidrio a { justify-content: center; }
         }
-        @media (prefers-reduced-motion: reduce) { .ph-logo { animation: none; } }
+        /* Palomita blanca (sin circulo azul): polvo que cae al suelo, se levanta girando y se arma. Ver script al final */
+        .ph-logo .ph-pieza-completa { border-radius: 0; box-shadow: none; transform: scale(1.25); filter: drop-shadow(0 0 20px rgba(79,195,240,.55)) drop-shadow(0 16px 26px rgba(2,8,24,.5)); transition: opacity .3s ease; }
+        .ph-logo.polvo .ph-pieza-completa { opacity: 0; transition: opacity .12s ease; }
+        .ph-brillo { position: absolute; inset: 0; transform: scale(1.25); pointer-events: none; z-index: 1;
+            -webkit-mask: url(palomita.png) center / 100% 100% no-repeat; mask: url(palomita.png) center / 100% 100% no-repeat;
+            background: linear-gradient(105deg, transparent 42%, #7fd6f7 50%, transparent 58%) 130% 0 / 320% 100% no-repeat; animation: ph-brillo 12s ease-in-out 4s infinite; transition: opacity .2s; }
+        .ph-logo.polvo .ph-brillo { opacity: 0; }
+        @keyframes ph-brillo { 0%, 78% { background-position: 130% 0; } 92%, 100% { background-position: -30% 0; } }
+        .ph-polvo { position: absolute; left: -150%; top: -150%; width: 400%; height: 400%; pointer-events: none; z-index: 1; transition: opacity .3s ease; }
+        @media (prefers-reduced-motion: reduce) { .ph-logo { animation: none; } .ph-brillo { display: none; } }
         /* Cabeceras de las páginas internas: mismo fondo y luz que la portada */
         .cabecera-vista { position: relative; overflow: hidden; color: #fff; padding: clamp(150px, 21vh, 210px) clamp(20px, 5vw, 64px) clamp(110px, 12vw, 170px);
             background: radial-gradient(60% 90% at 78% 0%, rgba(79,195,240,.34), transparent 70%), radial-gradient(90% 80% at 50% 130%, #0b1a38, transparent 70%), var(--lago); }
@@ -702,7 +711,7 @@
                 <div class="ph-luz" aria-hidden="true"></div>
                 <div class="ph-centro">
                     <h1 class="ph-palabra"><span>Agua</span> <span>Viva</span></h1>
-                    <div class="ph-logo" aria-hidden="true"><img src="logo.png" alt=""><i class="ph-sombra"></i></div>
+                    <div class="ph-logo" aria-hidden="true"><img class="ph-pieza-completa" src="palomita.png" alt=""><i class="ph-brillo"></i><i class="ph-sombra"></i></div>
                 </div>
                 <p class="ph-lema">Un lugar para conectar con Dios y encontrar familia.</p>
                 <div class="ph-vidrio" role="group" aria-label="Accesos principales">
@@ -1368,6 +1377,148 @@
         ['inicio-arriba', 'inicio-abajo', 'escuela-abajo', 'eventos-abajo'].forEach(function (k) { Sitio.pintar(document.getElementById('z-' + k), z[k]); });
     }).catch(function () { });
     </script>
+<script>
+/* Palomita de la portada hecha de polvo: cae al suelo al irte, se levanta girando y se arma al volver. Con "reducir movimiento" queda quieta. */
+(function () {
+    var box = document.querySelector('.ph-logo');
+    var img = box && box.querySelector('.ph-pieza-completa');
+    if (!box || !img) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var NP = 8000, K = 1.25, CX = 2.0, PISO = 2.9, G = 6, T_SUBE = 2.5;
+    var P = [], S = 0, dpr = 1, cv, cx, modo = 'listo', tm = 0, ultimo = 0, raf = 0, listo = false, autoSubir = false, tReposo = 0, enfria = 0, intro = 0;
+    var seed = 5;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function suave(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function salida(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return 1 - Math.pow(1 - x, 3); }
+    function muestrear() {
+        var W = 300, c = document.createElement('canvas'); c.width = c.height = W;
+        var g = c.getContext('2d'); g.drawImage(img, 0, 0, W, W);
+        var d = g.getImageData(0, 0, W, W).data, n = 0, tries = 0;
+        while (n < NP && tries++ < NP * 40) {
+            var u = rnd(), v = rnd();
+            if (d[((Math.floor(v * W)) * W + Math.floor(u * W)) * 4 + 3] < 110) continue;
+            var fx = CX + (rnd() + rnd() - 1) * .75, dx = (fx - CX) / .75;
+            var fy = PISO - .11 * Math.max(0, 1 - dx * dx) * (.4 + rnd() * .6) - rnd() * .02;
+            var hx = 2 + (u - .5) * K, hy = 2 + (v - .5) * K;
+            P.push({ hx: hx, hy: hy, fx: fx, fy: fy, x: hx, y: hy, ox: hx, oy: hy,
+                vx: 0, vy: 0, dl: 0, caido: true, sw: (rnd() - .5) * .5, tint: rnd() < .3 ? 1 : 0, f: .6 + rnd() * .8 });
+            n++;
+        }
+        P.sort(function (a, b) { return a.tint - b.tint; });
+    }
+    function medir() { S = box.offsetWidth; dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(4 * S * dpr); }
+    function dibujar(alfa) {
+        cx.clearRect(0, 0, cv.width, cv.height);
+        var k = S * dpr, base = Math.max(1.2 * dpr, S * .0085 * dpr), last = -1;
+        for (var n = 0; n < P.length; n++) {
+            var a = P[n];
+            if (a.tint !== last) { cx.fillStyle = a.tint ? '#bfe8ff' : '#ffffff'; last = a.tint; }
+            cx.globalAlpha = alfa * (a.al === undefined ? 1 : a.al);
+            var z = base * a.f;
+            cx.fillRect(a.x * k - z / 2, a.y * k - z / 2, z, z);
+        }
+        cx.globalAlpha = 1;
+    }
+    function empezarCaida(estallido) {
+        modo = 'cae'; tm = 0;
+        P.forEach(function (a) {
+            var h = Math.max(.05, a.fy - a.y), t = Math.sqrt(2 * h / G);
+            a.al = 1; a.reb = 0; a.caido = false;
+            if (estallido) {                                   // salta hacia afuera y luego cae
+                var dx = a.x - CX, dy = a.y - 2.0, d = Math.hypot(dx, dy) || 1;
+                a.dl = rnd() * .08; a.vx = dx / d * (.25 + rnd() * .6) + (rnd() - .5) * .3; a.vy = dy / d * .5 - .5 - rnd() * .9; a.libre = true;
+            } else {
+                a.dl = rnd() * .55 + (1 - (a.hy - 1.5)) * .12; a.vx = (a.fx - a.x) / t; a.vy = 0; a.libre = false;
+            }
+        });
+        box.classList.add('polvo'); cv.style.opacity = 1;
+    }
+    function empezarSubida() {
+        modo = 'sube'; tm = 0;
+        P.forEach(function (a) { a.ox = a.x; a.oy = a.y; a.dl = rnd() * .9; a.sw = (rnd() - .5) * .5; });
+        box.classList.add('polvo'); cv.style.opacity = 1;
+    }
+    function altoPortada() { return (box.closest('.portada') || box).offsetHeight || innerHeight; }
+    function cuadro(now) {
+        raf = 0;
+        if (!box.offsetParent) return;
+        var dt = Math.min(.05, (now - ultimo) / 1000 || .016); ultimo = now;
+        var y = window.scrollY || 0, h = altoPortada();
+        if (modo === 'listo' && y > .3 * h) { autoSubir = false; empezarCaida(); }
+        else if ((modo === 'suelo' || modo === 'cae') && y < .1 * h && !autoSubir) empezarSubida();
+        else if (modo === 'sube' && y > .3 * h) { autoSubir = false; empezarCaida(); }
+        var seguir = true;
+        if (modo === 'listo') {
+            seguir = intro > 0 || false;
+            if (intro && now >= intro) { intro = 0; autoSubir = true; empezarCaida(); seguir = true; }
+        } else if (modo === 'suelo') {
+            dibujar(1);
+            seguir = autoSubir;
+            if (autoSubir && now >= tReposo) { autoSubir = false; empezarSubida(); seguir = true; }
+        } else if (modo === 'cae') {
+            tm += dt; var todos = true;
+            P.forEach(function (a) {
+                if (a.caido) return;
+                if (tm < a.dl) { todos = false; return; }
+                a.vy += G * dt; a.y += a.vy * dt; a.x += a.vx * dt;
+                if (a.y >= a.fy) {
+                    a.y = a.fy;
+                    if (a.vy > .5 && a.reb < 2) { a.vy = -a.vy * .22; a.vx *= .3; a.reb++; todos = false; }
+                    else { a.caido = true; if (a.libre) a.fx = a.x; else a.x = a.fx; }
+                } else todos = false;
+            });
+            dibujar(1);
+            if (todos) { modo = 'suelo'; tReposo = now + 700; }
+        } else if (modo === 'sube') {
+            tm += dt;
+            var th = 6.2832 * (1 - salida(tm / T_SUBE)), c = Math.cos(th);
+            P.forEach(function (a) {
+                var e = suave((tm - a.dl) / 1.3), tx = CX + (a.hx - CX) * c, ty = a.hy;
+                var arco = Math.sin(3.1416 * e);
+                a.x = a.ox + (tx - a.ox) * e + arco * a.sw;
+                a.y = a.oy + (ty - a.oy) * e - arco * .18;
+                a.al = .55 + .45 * Math.abs(c) * e + .45 * (1 - e) * .3;
+            });
+            dibujar(1);
+            if (tm >= T_SUBE) {
+                modo = 'listo'; P.forEach(function (a) { a.x = a.hx; a.y = a.hy; a.al = 1; });
+                box.classList.remove('polvo'); cv.style.opacity = 0; enfria = now + 1500; seguir = false;
+            }
+        }
+        if (seguir) raf = requestAnimationFrame(cuadro);
+    }
+    function despertar() { if (listo && !raf) { ultimo = performance.now(); raf = requestAnimationFrame(cuadro); } }
+    // El polvo reacciona: mouse encima o un toque rapido sobre la palomita
+    function sobreLogo(e) {
+        var r = box.getBoundingClientRect(), cxp = r.left + r.width / 2, cyp = r.top + r.height / 2;
+        return Math.hypot(e.clientX - cxp, e.clientY - cyp) < r.width * .55;
+    }
+    function estallar() {
+        if (modo !== 'listo' || performance.now() < enfria) return;
+        intro = 0; autoSubir = true; empezarCaida(true); despertar();
+    }
+    var toque = null;
+    addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && modo === 'listo' && sobreLogo(e)) estallar(); }, { passive: true });
+    addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') toque = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
+    addEventListener('pointerup', function (e) {
+        if (e.pointerType === 'mouse' || !toque) return;
+        var rapido = performance.now() - toque.t < 350 && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) < 10;
+        toque = null; if (rapido && sobreLogo(e)) estallar();
+    }, { passive: true });
+    function iniciar() {
+        try { muestrear(); } catch (e) { return; }
+        cv = document.createElement('canvas'); cv.className = 'ph-polvo'; cx = cv.getContext('2d'); cv.style.opacity = 0;
+        box.insertBefore(cv, img); medir(); listo = true;
+        addEventListener('scroll', despertar, { passive: true });
+        addEventListener('resize', function () { medir(); if (modo !== 'listo') despertar(); });
+        if ((window.scrollY || 0) > .3 * altoPortada()) {          // la pagina abrio ya abajo: empieza como polvo en el suelo
+            P.forEach(function (a) { a.x = a.fx; a.y = a.fy; });
+            modo = 'suelo'; box.classList.add('polvo'); cv.style.opacity = 1; dibujar(1);
+        } else { intro = performance.now() + 1800; despertar(); }   // primero se ve la palomita; luego se deshace y se arma
+    }
+    (img.decode ? img.decode() : Promise.resolve()).then(iniciar, iniciar);
+})();
+</script>
 </body>
 
 </html>
