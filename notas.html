@@ -597,7 +597,15 @@
         // La coordinadora (voces) solo puede editar la nota de TRABAJO final; lo demas sigue en solo lectura
         function cursoDelMaestroOk() { return !modoMaestro || cursosDeMaestro(nombreTutor || usuarioActual.nombre).some(function (c) { return c.id === cursoActual; }); }
         function soloTrabajo() { return esVoces || modoMaestro; }
-        function puedeEditarCampo(el) { return puedeEditar() || (soloTrabajo() && cursoDelMaestroOk() && !!el && el.dataset && el.dataset.field === 'trabajoFinal'); }
+        // Notas de trabajo y examen: solo el administrador editor; el trabajo tambien lo ponen voces y los maestros de su curso. Los tutores no.
+        function puedeEditarNumero(campo) {
+            if (campo === 'trabajoFinal' && soloTrabajo() && cursoDelMaestroOk()) return true;
+            return puedeEditar() && esEditorNotas;
+        }
+        function puedeEditarCampo(el) {
+            if (el && el.classList && el.classList.contains('ng-num')) return puedeEditarNumero(el.dataset.field);
+            return puedeEditar();
+        }
 
         function puedeEditar() {
             if (modoMaestro) return false;   // el maestro nunca edita asistencia, crecimiento ni examen
@@ -1327,7 +1335,7 @@
             camposVisibles().forEach(function (k) {
                 const v = f[k];
                 h += '<td class="td-num" style="text-align:center"><input type="number" class="ng-num" data-field="' + k +
-                    '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + (((edit || (esVoces && k === 'trabajoFinal')) && (k !== 'examenFinal' || esEditorNotas)) ? '' : ' disabled') + (k === 'examenFinal' && !esEditorNotas ? ' title="La nota de examen solo la edita el administrador"' : '') + '></td>';
+                    '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + (puedeEditarNumero(k) ? '' : ' disabled') + (!puedeEditarNumero(k) ? ' title="Esta nota solo la edita el administrador"' : '') + '></td>';
             });
             if (calc) {
                 h += '<td class="calc" data-calc="crec">—</td>' +
@@ -1542,6 +1550,9 @@
             if (!puedeEditar() && !(soloTrabajo() && cursoDelMaestroOk())) return;   // solo lectura: nunca escribe
             const r = filaARegistro(f);
             guardarLocal(r);
+            // Un tutor no toca trabajo ni examen: no se envian, asi no pisa lo que pusieron otros (voces, maestros o el examen del aula)
+            const envio = Object.assign({}, r);
+            if (!soloTrabajo() && !esEditorNotas) { delete envio.trabajoFinal; delete envio.examenFinal; }
             try {
                 if (soloTrabajo()) {
                     // Voces solo toca el trabajo final: se actualiza ese campo y nada mas (no pisa asistencia ni examen)
@@ -1555,7 +1566,7 @@
                 await SB.request('/rest/v1/notas?on_conflict=id', {
                     method: 'POST',
                     headers: { 'Prefer': 'resolution=merge-duplicates' },
-                    body: JSON.stringify(r)
+                    body: JSON.stringify(envio)
                 });
                 syncOk = true;
             } catch (e) {
