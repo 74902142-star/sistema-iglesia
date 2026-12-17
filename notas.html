@@ -1244,7 +1244,7 @@
             CAMPOS_NUM.forEach(function (k) {
                 const v = f[k];
                 h += '<td class="td-num" style="text-align:center"><input type="number" class="ng-num" data-field="' + k +
-                    '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + (edit ? '' : ' disabled') + '></td>';
+                    '" min="0" max="20" step="0.5" value="' + (v === null || v === undefined ? '' : v) + '"' + ((edit && (k !== 'examenFinal' || esEditorNotas)) ? '' : ' disabled') + (k === 'examenFinal' && !esEditorNotas ? ' title="La nota de examen solo la edita el administrador"' : '') + '></td>';
             });
             if (calc) {
                 h += '<td class="calc" data-calc="crec">—</td>' +
