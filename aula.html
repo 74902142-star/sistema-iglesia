@@ -108,15 +108,18 @@
         var x = k.examen;
         if (k.cancelado) return 'Este curso no se dictará en este ciclo. Tu inscripción se conserva para el siguiente ciclo.';
         if (!x) return 'El examen de este curso aún no está programado.';
-        var base = '<b>' + esc(x.titulo) + '</b><br>' + x.duracion_min + ' minutos · un solo intento · cierra el ' + esc(fecha(x.cierra));
+        var base = '<b>' + esc(x.titulo) + '</b><br>' + x.duracion_min + ' minutos · cierra el ' + esc(fecha(x.cierra));
         var ahora = Date.now();
+        var abierto = (!x.abre || ahora >= new Date(x.abre).getTime()) && ahora <= new Date(x.cierra).getTime();
+        if (x.abre && ahora < new Date(x.abre).getTime()) return base + '<br>Se abre el ' + esc(fecha(x.abre)) + '.';
         if (x.estado === 'sin_iniciar') {
-            if (x.abre && ahora < new Date(x.abre).getTime()) return base + '<br>Se abre el ' + esc(fecha(x.abre)) + '.';
-            if (ahora > new Date(x.cierra).getTime()) return base + '<br>El plazo de este examen terminó.';
-            return base + '<br><button class="btn" data-ex="' + x.id + '">Rendir examen</button>';
+            if (!abierto) return base + '<br>El plazo de este examen terminó.';
+            return base + '<br>Un solo intento.<br><button class="btn" data-ex="' + x.id + '">Rendir examen</button>';
         }
-        if (x.estado === 'en_curso') return base + '<br>Tu examen está siendo calificado. Actualiza en un momento.';
-        return base + '<br><button class="btn sec" data-res="' + x.id + '">Ver mi resultado</button>';
+        if (x.estado === 'en_curso') return base + '<br>Tienes un intento sin enviar. Tus respuestas se guardaron.<br><button class="btn" data-ex="' + x.id + '">Continuar examen</button>';
+        var mejor = (x.mejor !== null && x.mejor !== undefined) ? '<br>Tu mejor nota: <b>' + Number(x.mejor).toFixed(1).replace(/\.0$/, '') + ' / 20</b>' : '';
+        return base + mejor + '<br><button class="btn sec" data-res="' + x.id + '">Ver mi resultado</button>' +
+            (abierto && x.puede_reintentar ? ' <button class="btn" data-ex="' + x.id + '">Segundo intento</button>' : '');
     }
     function pintarCursos() {
         var c = document.getElementById('cursos');
@@ -148,10 +151,12 @@
     function confirmarExamen(id) {
         var k = cursos.filter(function (c) { return c.examen && c.examen.id === id; })[0];
         mostrarOv('<div class="ex-barra"><b>' + esc(k.curso) + '</b></div><div class="ex-cuerpo"><h2 style="font-size:1.5rem;color:var(--lago)">' + esc(k.examen.titulo) + '</h2>' +
-            '<div class="aviso"><b>Antes de empezar:</b><ul style="margin:8px 0 0 18px"><li>Tienes <b>' + k.examen.duracion_min + ' minutos</b> y un <b>solo intento</b>.</li>' +
-            '<li><b>No salgas de esta pantalla.</b> Si cambias de pestaña o de aplicación, o recargas la página, el examen se cierra y se califica hasta donde llegaste.</li>' +
-            '<li>Cuando se acabe el tiempo, el examen se envía solo.</li></ul></div>' +
-            '<p id="exError" class="error" style="padding:6px 0"></p><button class="btn" id="exIr">Empezar examen</button> <button class="btn sec" id="exNo">Volver</button></div>');
+            (k.examen.estado === 'en_curso' ? '<div class="aviso"><b>Continúas tu examen.</b> El tiempo sigue corriendo desde que lo empezaste.</div>' :
+            (k.examen.intentos >= 1 ? '<div class="aviso" style="border-color:#b3261e"><b>Este es tu segundo y último intento.</b> Se guarda tu nota más alta. Si esta vez no te va bien, ya no hay opción a reclamo.</div>' : '')) +
+            '<div class="aviso"><b>Antes de empezar:</b><ul style="margin:8px 0 0 18px"><li>Tienes <b>' + k.examen.duracion_min + ' minutos</b>. Cuando se acabe el tiempo, el examen se envía solo.</li>' +
+            '<li>Tus respuestas se guardan solas. Si cambias de pestaña, recargas o se cierra la página, el examen <b>no se cierra</b>: entra de nuevo, pulsa «Continuar examen» y sigue donde te quedaste. El tiempo no se detiene.</li>' +
+            '<li>Los versículos se escriben a mano: no se puede copiar ni pegar.</li></ul></div>' +
+            '<p id="exError" class="error" style="padding:6px 0"></p><button class="btn" id="exIr">' + (k.examen.estado === 'en_curso' ? 'Continuar examen' : 'Empezar examen') + '</button> <button class="btn sec" id="exNo">Volver</button></div>');
         document.getElementById('exNo').onclick = cerrarOv;
         document.getElementById('exIr').onclick = async function () {
             this.disabled = true;
@@ -160,8 +165,8 @@
         };
     }
     function empezar(id, d) {
-        var t0 = Date.now(), restante = new Date(d.limite).getTime() - new Date(d.ahora).getTime();
-        EX = { id: id, activo: true, resp: {}, sucio: false, fin: t0 + restante };
+        var restante = new Date(d.limite).getTime() - new Date(d.ahora).getTime();
+        EX = { id: id, activo: true, resp: Object.assign({}, d.respuestas || {}), sucio: false, fin: Date.now() + restante };
         mostrarOv('<div class="ex-barra"><b>' + esc(d.titulo) + '</b><span class="ex-tiempo" id="exT">--:--</span></div><div class="ex-cuerpo sin-copiar" oncontextmenu="return false">' +
             (d.instrucciones ? '<p style="margin-bottom:16px;color:var(--suave)">' + esc(d.instrucciones) + '</p>' : '') +
             d.preguntas.map(function (q, i) {
@@ -174,6 +179,14 @@
                 else cuerpo = '<textarea class="resp" name="' + q.id + '" placeholder="Escribe tu respuesta"></textarea>';
                 return '<div class="pregunta"><h3>' + (i + 1) + '. ' + esc(q.enunciado) + pts + '</h3>' + cuerpo + '</div>';
             }).join('') + '<button class="btn" id="exEnviar">Enviar examen</button></div>');
+        // Si retoma un intento, se rellenan las respuestas guardadas
+        Object.keys(EX.resp).forEach(function (qid) {
+            var v = EX.resp[qid];
+            ov.querySelectorAll('input[type=radio][name="' + qid + '"]').forEach(function (r) { if (r.value === String(v)) r.checked = true; });
+            var t = ov.querySelector('textarea.resp[name="' + qid + '"]'); if (t) t.value = v;
+            var partes = String(v).split('\n§\n');
+            ov.querySelectorAll('textarea.vers[data-q="' + qid + '"]').forEach(function (ta) { ta.value = (partes[Number(ta.dataset.v) - 1] || '').trim(); });
+        });
         ov.querySelectorAll('input[type=radio]').forEach(function (r) { r.onchange = function () { EX.resp[r.name] = r.value; EX.sucio = true; }; });
         ov.querySelectorAll('textarea.resp:not(.vers)').forEach(function (r) { r.oninput = function () { EX.resp[r.name] = r.value; EX.sucio = true; }; });
         // Versículos: se escriben a mano (se bloquea pegar y arrastrar texto)
@@ -202,8 +215,8 @@
         };
         EX.reloj = setInterval(function () {
             var ms = EX.fin - Date.now(); if (ms <= 0) { terminar('tiempo'); return; }
-            var m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000), el = document.getElementById('exT');
-            if (el) { el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; el.classList.toggle('poco', ms < 60000); }
+            var m = Math.floor(ms / 60000), sg = Math.floor(ms % 60000 / 1000), el = document.getElementById('exT');
+            if (el) { el.textContent = (m < 10 ? '0' : '') + m + ':' + (sg < 10 ? '0' : '') + sg; el.classList.toggle('poco', ms < 60000); }
         }, 500);
         EX.guardado = setInterval(function () { if (EX && EX.activo && EX.sucio) { EX.sucio = false; rpc('aula_examen_guardar', { p_token: ses.token, p_examen: id, p_respuestas: EX.resp }, true).catch(function () { }); } }, 15000);
     }
@@ -216,18 +229,17 @@
         catch (e) { /* el servidor lo cierra solo al vencer */ }
         verResultado(id, motivo);
     }
-    // Salir de la pantalla = cerrar el examen
-    function salioDelExamen() { if (EX && EX.activo) terminar('salio'); }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) salioDelExamen(); });
-    window.addEventListener('blur', salioDelExamen);
-    window.addEventListener('pagehide', salioDelExamen);
-    window.addEventListener('beforeunload', function (e) { if (EX && EX.activo) { e.preventDefault(); e.returnValue = ''; } });
+    // Salir de la pantalla ya no cierra el examen: solo se guarda lo respondido
+    function guardarYa() { if (EX && EX.activo && EX.sucio) { EX.sucio = false; rpc('aula_examen_guardar', { p_token: ses.token, p_examen: EX.id, p_respuestas: EX.resp }, true).catch(function () { }); } }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) guardarYa(); });
+    window.addEventListener('pagehide', guardarYa);
 
     async function verResultado(id, motivo) {
         mostrarOv('<div class="ex-cuerpo"><p class="vacio">Cargando resultado…</p></div>');
         try {
             var r = await rpc('aula_examen_resultado', { p_token: ses.token, p_examen: id });
-            var aviso = (motivo || r.motivo) === 'salio' ? '<div class="aviso">Saliste de la pantalla del examen, así que se cerró y se calificó hasta donde llegaste.</div>' : ((motivo || r.motivo) === 'tiempo' ? '<div class="aviso">Se acabó el tiempo y tu examen se envió solo.</div>' : '');
+            var aviso = (motivo || r.motivo) === 'tiempo' ? '<div class="aviso">Se acabó el tiempo y tu examen se envió solo.</div>' : '';
+            if (r.mejor !== null && r.mejor !== undefined) aviso += '<div class="aviso">Tu mejor nota es <b>' + Number(r.mejor).toFixed(1).replace(/\.0$/, '') + ' / 20</b>.</div>';
             var notaHtml = r.pendiente ? '<p class="nota-grande" style="font-size:1.4rem">Pendiente</p><p style="color:var(--suave);margin-top:6px">Tu nota estará lista cuando se revisen tus respuestas escritas.</p>' : '<p class="nota-grande">' + Number(r.nota).toFixed(Number(r.nota) % 1 ? 2 : 0) + '<span style="font-size:1.2rem;font-weight:700;color:var(--suave)"> / 20</span></p>';
             var rev = (r.preguntas || []).map(function (q, i) {
                 var tu = q.tu, cor = q.correcta, tuTxt = tu, corTxt = cor;
