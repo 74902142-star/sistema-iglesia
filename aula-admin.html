@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="styles.css?v=12">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="theme.css?v=16">
-    <script src="auth.js?v=16"></script>
+    <script src="auth.js?v=17"></script>
     <script src="av-api.js?v=2"></script>
     
     <style>
@@ -59,6 +59,65 @@
         .pq .op-fila { display:flex; gap:8px; align-items:center; margin-top:6px; }
         .pq .op-fila input[type=text] { flex:1; }
         .res-tabla td, .res-tabla th { white-space:nowrap; }
+
+        /* Aula virtual: editor de exámenes */
+        .ax-intro { padding: 22px 24px; }
+        .ax-intro h3 { font-size: 19px; font-weight: 800; color: var(--brand-blue); margin-bottom: 6px; }
+        .ax-intro p { font-size: 14px; color: var(--text-muted); max-width: 70ch; line-height: 1.5; }
+        .ax-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-top: 16px; }
+        .ax-curso { background: #fff; border: 1.5px solid #d9e5f3; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+        .ax-curso h4 { font-size: 16px; font-weight: 800; color: #1b335f; }
+        .ax-curso .sub { font-size: 12.5px; color: #6b7c99; }
+        .ax-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ax-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #eef3fa; color: #3d5278; }
+        .ax-chip.ok { background: #d9f5ea; color: #0c6b4a; }
+        .ax-chip.pronto { background: #fff1d6; color: #8a5a00; }
+        .ax-chip.cerrado { background: #e8edf5; color: #55688a; }
+        .ax-chip.borrador { background: #fde4e2; color: #9b2a21; }
+        .ax-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+        .ax-sec { border: 1.5px solid #d9e5f3; border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; background: #fff; }
+        .ax-sec > h4 { font-size: 15px; font-weight: 800; color: #1b335f; margin-bottom: 2px; }
+        .ax-sec > .ayuda { font-size: 13px; color: #6b7c99; margin-bottom: 12px; line-height: 1.45; }
+        .ax-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; }
+        .ax-campos .ancho { grid-column: 1 / -1; }
+        .ax-campos label.t { display: block; font-size: 13px; font-weight: 700; color: #1b335f; margin-bottom: 5px; }
+        .ax-campos small { display: block; margin-top: 4px; font-size: 12px; color: #6b7c99; line-height: 1.4; }
+        .ax-switch { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid #d3e0ef; border-radius: 12px; background: #f5f9fd; cursor: pointer; }
+        .ax-switch input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: #1f6fd1; }
+        .ax-switch b { display: block; color: #1b335f; font-size: 14px; }
+        .ax-switch span { display: block; font-size: 12.5px; color: #6b7c99; margin-top: 2px; line-height: 1.4; }
+        .pq { border: 1.5px solid #d3e0ef; border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #fff; }
+        .pq-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+        .pq-num { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: #1f6fd1; color: #fff; font-weight: 800; align-items: center; justify-content: center; font-size: 14px; margin-right: 8px; }
+        .pq-tipo { font-weight: 700; color: #1b335f; font-size: 14px; }
+        .pq label.t { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 5px; color: #1b335f; }
+        .pq small.h { display: block; color: #6b7c99; font-size: 12px; margin-top: 4px; line-height: 1.4; }
+        .pq .op-fila { display: flex; gap: 8px; align-items: center; margin-top: 7px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid transparent; }
+        .pq .op-fila.correcta { background: #e6f7ef; border-color: #7fd4ad; }
+        .pq .op-fila input[type=text] { flex: 1; }
+        .pq .op-fila input[type=radio] { width: 20px; height: 20px; accent-color: #0c8a5c; flex: none; }
+        .pq .op-fila .tag { font-size: 11.5px; font-weight: 800; color: #0c6b4a; min-width: 62px; }
+        .pq .op-fila:not(.correcta) .tag { visibility: hidden; }
+        .vf-botones { display: flex; gap: 10px; }
+        .vf-botones label { flex: 1; text-align: center; padding: 10px; border: 1.5px solid #d3e0ef; border-radius: 12px; font-weight: 700; cursor: pointer; margin: 0; color: #1b335f; }
+        .vf-botones input { display: none; }
+        .vf-botones input:checked + span { color: #0c6b4a; }
+        .vf-botones label:has(input:checked) { background: #e6f7ef; border-color: #7fd4ad; color: #0c6b4a; }
+        .ax-peso { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .ax-peso input { max-width: 90px; }
+        .ax-add { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+        .ax-barra { position: sticky; bottom: -1px; background: #fff; border-top: 1.5px solid #e1ebf6; padding: 12px 0 2px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+        .ax-barra .err { color: #b3261e; font-weight: 700; font-size: 13.5px; margin-right: auto; }
+        .btn.mini { padding: 6px 11px; font-size: 13px; }
+        .btn.peligro { color: #b3261e; }
+        .ax-ciclos { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+        .ax-ciclos label.t { font-size: 13px; font-weight: 700; color: #1b335f; }
+        .ax-ciclos select { width: auto; min-width: 190px; }
+        .ax-aviso { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #fff1d6; color: #7a4f00; font-size: 13.5px; font-weight: 600; max-width: none !important; }
+        .ax-vers textarea { font-size: 14.5px; line-height: 1.6; }
+        .ax-vers .cuenta { font-weight: 800; color: #1b335f; font-size: 13px; }
+        .ax-tabla-in { display: flex; gap: 6px; flex-wrap: wrap; }
+        .res-tabla td .ax-tabla-in { white-space: normal; min-width: 250px; max-width: 340px; }
     </style>
 </head>
 
@@ -109,14 +168,18 @@
             </div>
 
             <div class="container">
-                <div class="section-card" style="padding:24px;">
-                    <h3 style="font-size:18px; font-weight:800; color:var(--brand-blue); margin-bottom:6px;">Exámenes del ciclo <span id="cicloTxt"></span></h3>
-                    <p style="font-size:14px; color:var(--text-muted);">Un examen por curso, con un solo intento y tiempo límite. Los alumnos ingresan con su DNI y su celular. La nota va al registro de notas (examen final) y solo tú ves los resultados completos.</p>
-                    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-                        <button class="btn btn-secondary" onclick="cambiarCiclo()">Cambiar ciclo actual</button>
+                <div class="section-card ax-intro">
+                    <h3>Exámenes del ciclo <span id="cicloTxt"></span></h3>
+                    <p>Aquí creas y editas el examen de cada curso: las preguntas, la respuesta correcta, desde cuándo y hasta cuándo se puede rendir, el tiempo, los intentos y si se cierra cuando el alumno sale de la pantalla. La nota se calcula sola sobre 20 y pasa al Registro de Notas.</p>
+                    <div class="ax-ciclos">
+                        <label class="t" for="selCiclo">Ciclo que estás viendo</label>
+                        <select class="form-control" id="selCiclo" onchange="elegirCiclo(this.value)"></select>
+                        <button class="btn btn-primary mini" onclick="prepararCiclo()">Preparar nuevo ciclo</button>
+                        <button class="btn btn-secondary mini" onclick="cambiarCiclo()">Cambiar ciclo actual</button>
                     </div>
+                    <p id="avisoCiclo" class="ax-aviso" style="display:none"></p>
+                    <div class="ax-grid" id="listaCursos"><p class="ev-vacio">Cargando…</p></div>
                 </div>
-                <div class="section-card" style="padding:0;" id="listaCursos"><p class="ev-vacio">Cargando…</p></div>
             </div>
         </div>
     </div>
@@ -124,7 +187,7 @@
     <div id="modalExamen" class="modal">
         <div class="modal-content" style="max-width:820px; width:96vw;">
             <div class="modal-header"><h3 id="exTitulo">Examen</h3><button class="modal-close" onclick="cerrar('modalExamen')" aria-label="Cerrar">&times;</button></div>
-            <div class="modal-body" style="max-height:76vh; overflow:auto;" id="exCuerpo"></div>
+            <div class="modal-body" style="max-height:80vh; overflow:auto;" id="exCuerpo"></div>
         </div>
     </div>
     <div id="modalRes" class="modal">
@@ -136,12 +199,12 @@
 
     <script>
         const usuario = Auth.getUsuario();
-        if (!usuario || usuario.rol !== 'admin') { location.replace('dashboard.html'); }
+        if (!usuario || (usuario.rol !== 'admin' && usuario.rol !== 'voces')) { location.replace('dashboard.html'); }
         document.getElementById('userName').innerText = usuario ? usuario.nombre : '';
-        document.getElementById('userRole').innerText = 'ADMIN';
+        document.getElementById('userRole').innerText = usuario && usuario.rol === 'voces' ? 'COORDINADORA EDL' : 'ADMIN';
         document.getElementById('userAvatar').innerText = ((usuario && usuario.nombre) || 'A').charAt(0).toUpperCase();
 
-        let ciclo = '', cursos = [], examenes = [], editando = null, preguntas = [];
+        let ciclo = '', cicloActual = '', ciclos = [], soloLectura = false, cursos = [], examenes = [], editando = null, preguntas = [];
         const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         function toast(msg, tipo) { const t = document.createElement('div'); t.className = 'toast toast-' + (tipo || 'success'); t.innerText = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 3000); }
         function cerrar(id) { document.getElementById(id).style.display = 'none'; }
@@ -149,29 +212,70 @@
         // datetime-local <-> ISO (hora de Perú, UTC-5 fijo)
         const aLocal = iso => { if (!iso) return ''; const d = new Date(new Date(iso).getTime() - 5 * 3600000); return d.toISOString().slice(0, 16); };
         const aIso = loc => loc ? new Date(loc + ':00-05:00').toISOString() : null;
+        const NOMBRE_TIPO = { alternativa: 'Alternativas', vf: 'Verdadero o falso', escrita: 'Respuesta escrita', versiculos: 'Versículos a memorizar' };
 
-        async function cargar() {
+        const limpiarNombre = t => String(t || '').replace(/^Evaluación final\s*·\s*/i, '');
+        const etiquetaCiclo = c => c + (c === cicloActual ? ' (actual)' : c > cicloActual ? ' (próximo)' : ' (pasado)');
+        function siguienteCiclo(c) { const y = Number(c.slice(0, 4)), n = Number(c.slice(4)); return n >= 20 ? (y + 1) + '00' : y + String(n + 10).padStart(2, '0'); }
+        async function cargar(cicloElegido) {
             try {
-                ciclo = (await AV.listar('config_aula', 'select=valor&clave=eq.ciclo_actual'))[0].valor;
+                cicloActual = (await AV.listar('config_aula', 'select=valor&clave=eq.ciclo_actual'))[0].valor;
+                const [a, b] = await Promise.all([AV.listar('aula_examenes', 'select=ciclo'), AV.listar('inscripciones', 'select=ciclo')]);
+                ciclos = [...new Set([cicloActual, ...a.map(x => x.ciclo), ...b.map(x => x.ciclo)].filter(c => /^\d{6}$/.test(c || '')))].sort().reverse();
+                ciclo = cicloElegido || (ciclos.includes(ciclo) ? ciclo : cicloActual);
+                soloLectura = ciclo < cicloActual;
                 document.getElementById('cicloTxt').textContent = ciclo;
+                document.getElementById('selCiclo').innerHTML = ciclos.map(c => '<option value="' + c + '"' + (c === ciclo ? ' selected' : '') + '>' + etiquetaCiclo(c) + '</option>').join('');
+                const av = document.getElementById('avisoCiclo');
+                av.style.display = soloLectura || ciclo > cicloActual ? 'block' : 'none';
+                av.textContent = soloLectura ? 'Ciclo pasado: solo puedes consultar los resultados. No se puede cambiar nada.' : (ciclo > cicloActual ? 'Ciclo próximo: aquí preparas los exámenes. Los alumnos no los ven hasta que este ciclo sea el actual.' : '');
                 const ins = await AV.listar('inscripciones', 'select=cursoId,cursoNombre&ciclo=eq.' + ciclo);
-                const m = {}; ins.forEach(i => { if (!m[i.cursoId]) m[i.cursoId] = { id: i.cursoId, nombre: i.cursoNombre, alumnos: 0 }; m[i.cursoId].alumnos++; });
-                cursos = Object.values(m).sort((a, b) => a.nombre.localeCompare(b.nombre));
                 examenes = await AV.listar('aula_examenes', 'select=*&ciclo=eq.' + ciclo);
+                const m = {}; ins.forEach(i => { if (!i.cursoId) return; if (!m[i.cursoId]) m[i.cursoId] = { id: i.cursoId, nombre: i.cursoNombre, alumnos: 0 }; m[i.cursoId].alumnos++; });
+                examenes.forEach(e => { if (!m[e.curso_id]) m[e.curso_id] = { id: e.curso_id, nombre: limpiarNombre(e.titulo), alumnos: 0 }; });
+                cursos = Object.values(m).sort((x, y) => x.nombre.localeCompare(y.nombre));
             } catch (e) { document.getElementById('listaCursos').innerHTML = '<p class="ev-vacio">No se pudo cargar. ' + esc(e.message) + '</p>'; return; }
             dibujar();
+        }
+        function elegirCiclo(c) { cargar(c); }
+        function estadoExamen(ex) {
+            const t = Date.now();
+            if (!ex.publicado) return ['borrador', 'Oculto para los alumnos'];
+            if (ex.abre && t < new Date(ex.abre).getTime()) return ['pronto', 'Aún no abre'];
+            if (t > new Date(ex.cierra).getTime()) return ['cerrado', 'Plazo terminado'];
+            return ['ok', 'Abierto ahora'];
         }
         function dibujar() {
             document.getElementById('listaCursos').innerHTML = cursos.map(c => {
                 const ex = examenes.find(e => e.curso_id === c.id);
-                return '<div class="ex-fila"><div><b>' + esc(c.nombre) + '</b><small>' + c.alumnos + ' alumnos · ' + (ex ? esc(ex.titulo) + ' · ' + (ex.publicado ? 'Publicado' : 'Borrador') + ' · ' + ex.duracion_min + ' min · cierra ' + lima(ex.cierra) : 'Sin examen') + '</small></div><div class="ev-acciones">' +
-                    (ex ? '<button class="btn btn-primary" onclick="verResultados(\'' + ex.id + '\')">Resultados</button><button class="btn btn-secondary" onclick="abrirExamen(\'' + c.id + '\')">Editar</button>' : '<button class="btn btn-primary" onclick="abrirExamen(\'' + c.id + '\')">Crear examen</button>') + '</div></div>';
+                if (!ex) return '<div class="ax-curso"><div><h4>' + esc(c.nombre) + '</h4><div class="sub">' + c.alumnos + (c.alumnos === 1 ? ' alumno inscrito' : ' alumnos inscritos') + '</div></div><div class="ax-chips"><span class="ax-chip cerrado">Sin examen</span></div><div class="ax-acc">' + (soloLectura ? '' : '<button class="btn btn-primary mini" onclick="abrirExamen(\'' + c.id + '\')">Crear examen</button>') + '</div></div>';
+                const sinVers = ex.preguntas.some(q => q.tipo === 'versiculos' && !(q.referencias || []).length);
+                const [clase, txt] = estadoExamen(ex);
+                return '<div class="ax-curso"><div><h4>' + esc(c.nombre) + '</h4><div class="sub">' + c.alumnos + (c.alumnos === 1 ? ' alumno · ' : ' alumnos · ') + ex.preguntas.length + (ex.preguntas.length === 1 ? ' pregunta' : ' preguntas') + '</div></div>' +
+                    '<div class="ax-chips"><span class="ax-chip ' + clase + '">' + txt + '</span><span class="ax-chip">' + ex.duracion_min + ' min</span><span class="ax-chip">' + ex.intentos_max + (ex.intentos_max === 1 ? ' intento' : ' intentos') + '</span>' + (ex.cerrar_al_salir ? '<span class="ax-chip pronto">Se cierra si sale de la pantalla</span>' : '') + (sinVers ? '<span class="ax-chip borrador">Falta la lista de versículos</span>' : '') + '</div>' +
+                    '<div class="sub">' + (ex.abre ? 'Del ' + lima(ex.abre) + ' al ' : 'Hasta el ') + lima(ex.cierra) + '</div>' +
+                    '<div class="ax-acc">' + (soloLectura ? '' : '<button class="btn btn-primary mini" onclick="abrirExamen(\'' + c.id + '\')">Editar examen</button>') + '<button class="btn btn-secondary mini" onclick="verResultados(\'' + ex.id + '\')">Ver resultados</button></div></div>';
             }).join('') || '<p class="ev-vacio">No hay cursos con inscritos en este ciclo.</p>';
         }
         async function cambiarCiclo() {
-            const n = prompt('Ciclo actual (por ejemplo 202710):', ciclo); if (!n || n.trim() === ciclo) return;
+            const n = prompt('¿Qué ciclo pasa a ser el actual? (por ejemplo 202700)', siguienteCiclo(cicloActual)); if (!n || n.trim() === cicloActual) return;
             if (!/^\d{6}$/.test(n.trim())) { toast('Escribe el ciclo con 6 dígitos', 'error'); return; }
-            try { await AV.actualizar('config_aula', 'clave=eq.ciclo_actual', { valor: n.trim() }); toast('Ciclo actualizado'); cargar(); } catch (e) { toast(e.message, 'error'); }
+            if (!confirm('Desde ahora los alumnos entrarán al aula con el ciclo ' + n.trim() + ' y verán sus exámenes. Los exámenes del ciclo ' + cicloActual + ' quedarán solo de consulta, y se limpia la lista de cursos cancelados. ¿Cambiar el ciclo actual?')) return;
+            try {
+                await AV.actualizar('config_aula', 'clave=eq.ciclo_actual', { valor: n.trim() });
+                await AV.actualizar('config_aula', 'clave=eq.cursos_cancelados', { valor: '' });
+                toast('Ciclo actual: ' + n.trim()); cargar(n.trim());
+            } catch (e) { toast(e.message, 'error'); }
+        }
+        async function prepararCiclo() {
+            const n = prompt('Código del ciclo nuevo. Hay tres por año: 00, 10 y 20 (por ejemplo 202700):', siguienteCiclo(cicloActual)); if (!n) return;
+            if (!/^\d{6}$/.test(n.trim())) { toast('Escribe el ciclo con 6 dígitos', 'error'); return; }
+            if (!confirm('Voy a copiar los exámenes del ciclo ' + cicloActual + ' al ciclo ' + n.trim() + ' (mismas preguntas, ocultos y sin lista de versículos) y a pasar a los alumnos de los cursos cancelados, con su pago ya registrado. No se cambia nada del ciclo ' + cicloActual + '. ¿Continuar?')) return;
+            try {
+                const r = await AV.rpc('aula_preparar_ciclo', { p_origen: cicloActual, p_nuevo: n.trim() });
+                toast('Listo: ' + r.examenes + ' exámenes copiados y ' + r.alumnos + ' alumnos pasados al ciclo ' + n.trim());
+                cargar(n.trim());
+            } catch (e) { toast(e.message, 'error'); }
         }
 
         // ───────── Crear / editar examen ─────────
@@ -179,54 +283,77 @@
             const c = cursos.find(x => x.id === cursoId), ex = examenes.find(e => e.curso_id === cursoId);
             editando = ex || null; preguntas = ex ? JSON.parse(JSON.stringify(ex.preguntas)) : [];
             document.getElementById('exTitulo').textContent = (ex ? 'Editar examen · ' : 'Nuevo examen · ') + c.nombre;
-            const manana = new Date(Date.now() + 7 * 86400000 - 5 * 3600000).toISOString().slice(0, 11) + '23:59';
+            const semana = new Date(Date.now() + 7 * 86400000 - 5 * 3600000).toISOString().slice(0, 11) + '23:59';
             document.getElementById('exCuerpo').innerHTML =
                 '<input type="hidden" id="eCurso" value="' + cursoId + '">' +
-                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">' +
-                '<div style="grid-column:1/-1"><label class="fl" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:#1b335f">Título</label><input class="form-control" id="eTit" value="' + esc(ex ? ex.titulo : 'Examen final · ' + c.nombre) + '"></div>' +
-                '<div style="grid-column:1/-1"><label class="fl" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:#1b335f">Instrucciones (opcional)</label><textarea class="form-control" id="eIns" rows="2">' + esc(ex ? ex.instrucciones : '') + '</textarea></div>' +
-                '<div><label class="fl" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:#1b335f">Tiempo límite (minutos)</label><input class="form-control" type="number" min="1" id="eDur" value="' + (ex ? ex.duracion_min : 30) + '"></div>' +
-                '<div><label class="fl" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:#1b335f">Se abre (opcional)</label><input class="form-control" type="datetime-local" id="eAbre" value="' + aLocal(ex && ex.abre) + '"></div>' +
-                '<div><label class="fl" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:#1b335f">Fecha de cierre</label><input class="form-control" type="datetime-local" id="eCierra" value="' + (ex ? aLocal(ex.cierra) : manana) + '"></div>' +
-                '<div style="display:flex;align-items:flex-end"><label class="ev-check" style="width:100%"><input type="checkbox" id="ePub"' + (ex && ex.publicado ? ' checked' : '') + '> Publicado (los alumnos lo ven)</label></div></div>' +
-                (ex ? '' : '<label class="ev-check" style="margin-top:12px"><input type="checkbox" id="eTodos"> Crear este mismo examen para todos los cursos que aún no tienen</label>') +
-                '<h4 style="margin:18px 0 8px;color:#1b335f">Preguntas</h4><div id="ePreg"></div>' +
-                '<div class="ev-acciones" style="flex-wrap:wrap;margin:8px 0 14px"><button class="btn btn-secondary" onclick="addPregunta(\'alternativa\')">+ Alternativas</button><button class="btn btn-secondary" onclick="addPregunta(\'vf\')">+ Verdadero o falso</button><button class="btn btn-secondary" onclick="addPregunta(\'escrita\')">+ Respuesta escrita</button><button class="btn btn-secondary" onclick="addPregunta(\'versiculos\')">+ Versículos a memorizar</button></div>' +
-                '<p id="eErr" style="color:#b3261e;font-weight:600;display:none"></p>' +
-                '<div class="ev-acciones" style="justify-content:flex-end">' + (ex ? '<button class="btn btn-secondary" onclick="borrarExamen()">Eliminar examen</button>' : '') + '<button class="btn btn-primary" onclick="guardarExamen()">Guardar examen</button></div>';
-            dibujarPreguntas();
+                '<div class="ax-sec"><h4>1. Datos del examen</h4><div class="ax-campos">' +
+                '<div class="ancho"><label class="t">Título</label><input class="form-control" id="eTit" value="' + esc(ex ? ex.titulo : 'Evaluación final · ' + c.nombre) + '"></div>' +
+                '<div class="ancho"><label class="t">Indicaciones para el alumno (opcional)</label><textarea class="form-control" id="eIns" rows="2" placeholder="Por ejemplo: Lee con calma cada pregunta.">' + esc(ex ? ex.instrucciones : '') + '</textarea></div></div></div>' +
+                '<div class="ax-sec"><h4>2. ¿Cuándo se puede rendir?</h4><p class="ayuda">Fuera de estas fechas el alumno no puede empezar el examen.</p><div class="ax-campos">' +
+                '<div><label class="t">Se abre el</label><input class="form-control" type="datetime-local" id="eAbre" value="' + aLocal(ex && ex.abre) + '"><small>Déjalo vacío para que esté abierto desde ya.</small></div>' +
+                '<div><label class="t">Se cierra el</label><input class="form-control" type="datetime-local" id="eCierra" value="' + (ex ? aLocal(ex.cierra) : semana) + '"><small>Hora de Perú.</small></div>' +
+                '<div class="ancho"><label class="ax-switch"><input type="checkbox" id="ePub"' + (ex ? (ex.publicado ? ' checked' : '') : ' checked') + '><div><b>Visible para los alumnos</b><span>Si lo desmarcas, el examen queda oculto aunque esté dentro de las fechas.</span></div></label></div></div></div>' +
+                '<div class="ax-sec"><h4>3. Reglas</h4><div class="ax-campos">' +
+                '<div><label class="t">Tiempo para resolverlo (minutos)</label><input class="form-control" type="number" min="1" id="eDur" value="' + (ex ? ex.duracion_min : 45) + '"><small>Se cuenta desde que el alumno pulsa «Empezar». Al acabarse, se envía solo.</small></div>' +
+                '<div><label class="t">Intentos permitidos</label><input class="form-control" type="number" min="1" max="20" id="eInt" value="' + (ex ? ex.intentos_max : 1) + '"><small>Si tiene varios, cuenta la nota más alta.</small></div>' +
+                '<div class="ancho"><label class="ax-switch"><input type="checkbox" id="eSalir"' + (ex && ex.cerrar_al_salir ? ' checked' : '') + '><div><b>Cerrar el examen si el alumno sale de la pantalla</b><span>Si está activado, al cambiar de pestaña, abrir otra ventana o recargar, el examen se cierra y se califica hasta donde llegó. Si no, solo se guardan sus respuestas y puede continuar donde se quedó.</span></div></label></div></div></div>' +
+                (ex ? '' : '<label class="ax-switch" style="margin-bottom:16px"><input type="checkbox" id="eTodos"><div><b>Crear este mismo examen para todos los cursos que aún no tienen</b><span>Útil si varios cursos llevan las mismas preguntas.</span></div></label>') +
+                '<div class="ax-sec"><h4>4. Preguntas</h4><p class="ayuda">El examen siempre se califica sobre 20. Si todas las preguntas valen igual, no cambies el valor.</p><div id="ePreg"></div>' +
+                '<div class="ax-add"><button class="btn btn-secondary mini" onclick="addPregunta(\'alternativa\')">+ Alternativas</button><button class="btn btn-secondary mini" onclick="addPregunta(\'vf\')">+ Verdadero o falso</button><button class="btn btn-secondary mini" onclick="addPregunta(\'escrita\')">+ Respuesta escrita</button></div></div>' +
+                '<div class="ax-sec ax-vers"><h4>5. Versículos a memorizar</h4><div id="eVers"></div></div>' +
+                '<div class="ax-barra"><span class="err" id="eErr"></span>' + (ex ? '<button class="btn btn-secondary mini peligro" onclick="borrarExamen()">Eliminar examen</button>' : '') + '<button class="btn btn-secondary" onclick="cerrar(\'modalExamen\')">Cancelar</button><button class="btn btn-primary" onclick="guardarExamen()">Guardar examen</button></div>';
+            dibujarPreguntas(); dibujarVersiculos();
             document.getElementById('modalExamen').style.display = 'flex';
         }
         function dibujarPreguntas() {
             document.getElementById('ePreg').innerHTML = preguntas.map((q, i) => {
+                if (q.tipo === 'versiculos') return '';
                 let cuerpo = '';
-                if (q.tipo === 'alternativa') cuerpo = '<label>Opciones (marca la correcta)</label>' + q.opciones.map((o, k) => '<div class="op-fila"><input type="radio" name="c' + i + '"' + (String(q.correcta) === String(k) ? ' checked' : '') + ' onchange="preguntas[' + i + '].correcta=\'' + k + '\'"><input type="text" class="form-control" value="' + esc(o) + '" onchange="preguntas[' + i + '].opciones[' + k + ']=this.value"><button class="btn btn-secondary" onclick="quitarOpcion(' + i + ',' + k + ')">Quitar</button></div>').join('') + '<button class="btn btn-secondary" style="margin-top:8px" onclick="addOpcion(' + i + ')">+ Opción</button>';
-                else if (q.tipo === 'vf') cuerpo = '<label>Respuesta correcta</label><select class="form-control" onchange="preguntas[' + i + '].correcta=this.value"><option value="true"' + (q.correcta === 'true' ? ' selected' : '') + '>Verdadero</option><option value="false"' + (q.correcta === 'false' ? ' selected' : '') + '>Falso</option></select>';
-                else if (q.tipo === 'versiculos') cuerpo = '<label>Los versículos del curso (uno por línea, con su cita; por ejemplo Juan 3:16)</label><textarea class="form-control" rows="5" onchange="preguntas[' + i + '].referencias=this.value.split(\'\\n\').map(x=>x.trim()).filter(Boolean)">' + esc((q.referencias || []).join('\n')) + '</textarea><small style="color:#6b7c99">Se califica sola: cada versículo con cita reconocida y texto vale la mitad de los puntos; si la cita no coincide, queda pendiente para tu revisión.</small>';
-                else cuerpo = '<label>Respuesta de referencia (solo la ves tú al calificar)</label><textarea class="form-control" rows="2" onchange="preguntas[' + i + '].referencia=this.value">' + esc(q.referencia || '') + '</textarea>';
-                return '<div class="pq"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + (i + 1) + '. ' + ({ alternativa: 'Alternativas', vf: 'Verdadero o falso', escrita: 'Respuesta escrita', versiculos: 'Versículos a memorizar' })[q.tipo] + '</b><div class="ev-acciones"><button class="btn btn-secondary" ' + (i === 0 ? 'disabled' : '') + ' onclick="moverP(' + i + ',-1)">Subir</button><button class="btn btn-secondary" ' + (i === preguntas.length - 1 ? 'disabled' : '') + ' onclick="moverP(' + i + ',1)">Bajar</button><button class="btn btn-secondary" onclick="preguntas.splice(' + i + ',1);dibujarPreguntas()">Eliminar</button></div></div>' +
-                    '<label>Enunciado</label><textarea class="form-control" rows="2" onchange="preguntas[' + i + '].enunciado=this.value">' + esc(q.enunciado) + '</textarea>' + cuerpo +
-                    '<label>Puntos</label><input class="form-control" style="max-width:120px" type="number" min="0" step="0.5" value="' + q.puntos + '" onchange="preguntas[' + i + '].puntos=Number(this.value)"></div>';
-            }).join('') || '<p style="color:#6b7c99;font-size:14px">Aún no hay preguntas. Agrega la primera.</p>';
+                if (q.tipo === 'alternativa') cuerpo = '<label class="t">Opciones de respuesta</label><small class="h" style="margin:-2px 0 4px">Marca con el círculo cuál es la correcta.</small>' + q.opciones.map((o, k) => '<div class="op-fila' + (String(q.correcta) === String(k) ? ' correcta' : '') + '"><input type="radio" name="c' + i + '"' + (String(q.correcta) === String(k) ? ' checked' : '') + ' onchange="preguntas[' + i + '].correcta=\'' + k + '\';dibujarPreguntas()" aria-label="Es la correcta"><input type="text" class="form-control" placeholder="Opción ' + String.fromCharCode(65 + k) + '" value="' + esc(o) + '" onchange="preguntas[' + i + '].opciones[' + k + ']=this.value"><span class="tag">✓ Correcta</span><button class="btn btn-secondary mini" onclick="quitarOpcion(' + i + ',' + k + ')" aria-label="Quitar opción">✕</button></div>').join('') + '<button class="btn btn-secondary mini" style="margin-top:10px" onclick="addOpcion(' + i + ')">+ Agregar opción</button>';
+                else if (q.tipo === 'vf') cuerpo = '<label class="t">Respuesta correcta</label><div class="vf-botones"><label><input type="radio" name="vf' + i + '" value="true"' + (q.correcta === 'true' ? ' checked' : '') + ' onchange="preguntas[' + i + '].correcta=\'true\'"><span>Verdadero</span></label><label><input type="radio" name="vf' + i + '" value="false"' + (q.correcta === 'false' ? ' checked' : '') + ' onchange="preguntas[' + i + '].correcta=\'false\'"><span>Falso</span></label></div>';
+                else if (q.tipo === 'versiculos') cuerpo = '<label class="t">Versículos del curso (uno por línea, con su cita)</label><textarea class="form-control" rows="4" placeholder="Juan 3:16&#10;Salmo 23:1" onchange="preguntas[' + i + '].referencias=this.value.split(\'\\n\').map(x=>x.trim()).filter(Boolean)">' + esc((q.referencias || []).join('\n')) + '</textarea><small class="h">El alumno escribe dos versículos a mano. Se califica solo: cada versículo con su cita y su texto vale la mitad. Si la cita no coincide con ninguna de la lista, queda pendiente para que tú la revises.</small>';
+                else cuerpo = '<label class="t">Respuesta de referencia (solo la ves tú al calificar)</label><textarea class="form-control" rows="2" onchange="preguntas[' + i + '].referencia=this.value">' + esc(q.referencia || '') + '</textarea><small class="h">Estas preguntas las revisa una persona: quedan como «Pendiente» hasta que pongas el puntaje.</small>';
+                return '<div class="pq"><div class="pq-cab"><div><span class="pq-num">' + (i + 1) + '</span><span class="pq-tipo">' + NOMBRE_TIPO[q.tipo] + '</span></div><div class="ax-tabla-in"><button class="btn btn-secondary mini" ' + (i === 0 ? 'disabled' : '') + ' onclick="moverP(' + i + ',-1)" aria-label="Subir">↑</button><button class="btn btn-secondary mini" ' + (i === preguntas.length - 1 ? 'disabled' : '') + ' onclick="moverP(' + i + ',1)" aria-label="Bajar">↓</button><button class="btn btn-secondary mini peligro" onclick="quitarPregunta(' + i + ')">Eliminar</button></div></div>' +
+                    '<label class="t">Pregunta</label><textarea class="form-control" rows="2" onchange="preguntas[' + i + '].enunciado=this.value">' + esc(q.enunciado) + '</textarea>' + cuerpo +
+                    '<div class="ax-peso"><label class="t" style="margin:0">Valor de la pregunta</label><input class="form-control" type="number" min="0" step="0.5" value="' + q.puntos + '" onchange="preguntas[' + i + '].puntos=Number(this.value)"></div></div>';
+            }).join('').trim() || '<p style="color:#6b7c99;font-size:14px">Aún no hay preguntas. Agrega la primera con los botones de abajo.</p>';
         }
+        function idxVers() { return preguntas.findIndex(q => q.tipo === 'versiculos'); }
+        function dibujarVersiculos() {
+            const i = idxVers(), box = document.getElementById('eVers');
+            if (i < 0) { box.innerHTML = '<p class="ayuda" style="font-size:13px;color:#6b7c99;margin-bottom:10px">Este examen no pide versículos. Si el curso tiene versículos para memorizar, agrégalos aquí.</p><button class="btn btn-secondary mini" onclick="addVersiculos()">+ Agregar versículos a memorizar</button>'; return; }
+            const n = (preguntas[i].referencias || []).length;
+            box.innerHTML = '<p class="ayuda" style="font-size:13px;color:#6b7c99;margin-bottom:10px;line-height:1.45">Escribe la lista de versículos del curso, <b>uno por línea</b> y con su cita (por ejemplo: Juan 3:16). En el examen, cada alumno escribe a mano dos de ellos, con su cita y su texto. Se califican solos: cada versículo correcto vale la mitad de los puntos.</p>' +
+                '<textarea class="form-control" rows="10" placeholder="Juan 3:16&#10;Salmo 23:1&#10;1 Corintios 13:4-7" oninput="actualizarVersiculos(this.value)">' + esc((preguntas[i].referencias || []).join('\n')) + '</textarea>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap"><span class="cuenta" id="vCuenta">' + n + (n === 1 ? ' versículo' : ' versículos') + '</span><button class="btn btn-secondary mini peligro" onclick="quitarVersiculos()">Quitar los versículos de este examen</button></div>' +
+                '<label class="t" style="display:block;margin:12px 0 5px;font-size:12.5px;font-weight:700;color:#1b335f">Texto de la pregunta que verá el alumno</label><textarea class="form-control" rows="2" onchange="preguntas[idxVers()].enunciado=this.value">' + esc(preguntas[i].enunciado) + '</textarea>';
+        }
+        function actualizarVersiculos(t) { const i = idxVers(); if (i < 0) return; preguntas[i].referencias = t.split('\n').map(x => x.trim()).filter(Boolean); const n = preguntas[i].referencias.length; document.getElementById('vCuenta').textContent = n + (n === 1 ? ' versículo' : ' versículos'); }
+        function addVersiculos() { preguntas.push({ id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo: 'versiculos', enunciado: 'Escribe de memoria dos de los versículos del curso, con su cita y su texto.', puntos: 1, referencias: [] }); dibujarVersiculos(); }
+        function quitarVersiculos() { if (!confirm('¿Quitar los versículos de este examen?')) return; const i = idxVers(); if (i >= 0) preguntas.splice(i, 1); dibujarVersiculos(); }
+        function quitarPregunta(i) { if (!confirm('¿Eliminar la pregunta ' + (i + 1) + '?')) return; preguntas.splice(i, 1); dibujarPreguntas(); }
         function addPregunta(tipo) { preguntas.push({ id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo, enunciado: '', puntos: 1, ...(tipo === 'alternativa' ? { opciones: ['', '', '', ''], correcta: '0' } : {}), ...(tipo === 'vf' ? { correcta: 'true' } : {}), ...(tipo === 'versiculos' ? { referencias: [] } : {}) }); dibujarPreguntas(); }
         function addOpcion(i) { preguntas[i].opciones.push(''); dibujarPreguntas(); }
-        function quitarOpcion(i, k) { if (preguntas[i].opciones.length <= 2) return; preguntas[i].opciones.splice(k, 1); const c = Number(preguntas[i].correcta); if (c === k) preguntas[i].correcta = '0'; else if (c > k) preguntas[i].correcta = String(c - 1); dibujarPreguntas(); }
+        function quitarOpcion(i, k) { if (preguntas[i].opciones.length <= 2) { toast('Debe haber al menos dos opciones', 'error'); return; } preguntas[i].opciones.splice(k, 1); const c = Number(preguntas[i].correcta); if (c === k) preguntas[i].correcta = '0'; else if (c > k) preguntas[i].correcta = String(c - 1); dibujarPreguntas(); }
         function moverP(i, d) { const x = preguntas.splice(i, 1)[0]; preguntas.splice(i + d, 0, x); dibujarPreguntas(); }
-        function errE(t) { const e = document.getElementById('eErr'); e.textContent = t; e.style.display = 'block'; }
+        function errE(t) { const e = document.getElementById('eErr'); e.textContent = t; e.scrollIntoView({ block: 'nearest' }); }
         async function guardarExamen() {
             const v = id => document.getElementById(id);
-            const dur = Number(v('eDur').value), cierra = aIso(v('eCierra').value);
+            const dur = Number(v('eDur').value), cierra = aIso(v('eCierra').value), abre = aIso(v('eAbre').value), intentos = Math.floor(Number(v('eInt').value));
             if (!v('eTit').value.trim()) return errE('Escribe el título.');
-            if (!(dur > 0)) return errE('El tiempo límite debe ser mayor que cero.');
-            if (!cierra) return errE('Elige la fecha de cierre.');
+            if (!cierra) return errE('Elige la fecha en que se cierra.');
+            if (abre && new Date(abre) >= new Date(cierra)) return errE('La fecha de apertura debe ser antes que la de cierre.');
+            if (!(dur > 0)) return errE('El tiempo debe ser mayor que cero.');
+            if (!(intentos >= 1 && intentos <= 20)) return errE('Los intentos deben estar entre 1 y 20.');
             if (!preguntas.length) return errE('Agrega al menos una pregunta.');
+            const ord = preguntas.filter(q => q.tipo !== 'versiculos').concat(preguntas.filter(q => q.tipo === 'versiculos')); preguntas.splice(0, preguntas.length, ...ord);
             for (const [i, q] of preguntas.entries()) {
-                if (!q.enunciado.trim()) return errE('La pregunta ' + (i + 1) + ' no tiene enunciado.');
+                if (!q.enunciado.trim()) return errE('La pregunta ' + (i + 1) + ' no tiene texto.');
                 if (q.tipo === 'alternativa' && (q.opciones.some(o => !o.trim()))) return errE('La pregunta ' + (i + 1) + ' tiene opciones vacías.');
-                if (!(q.puntos >= 0)) return errE('La pregunta ' + (i + 1) + ' tiene puntos inválidos.');
+                if (q.tipo === 'versiculos' && !(q.referencias || []).length) return errE('Falta la lista de versículos a memorizar (sección 5). Agrégala o quita los versículos de este examen.');
+                if (!(q.puntos >= 0)) return errE('La pregunta ' + (i + 1) + ' tiene un valor inválido.');
             }
-            const base = { titulo: v('eTit').value.trim(), instrucciones: v('eIns').value.trim() || null, duracion_min: dur, abre: aIso(v('eAbre').value), cierra, publicado: v('ePub').checked, preguntas };
+            const base = { titulo: v('eTit').value.trim(), instrucciones: v('eIns').value.trim() || null, duracion_min: dur, abre, cierra, publicado: v('ePub').checked, intentos_max: intentos, cerrar_al_salir: v('eSalir').checked, preguntas };
             try {
                 if (editando) await AV.actualizar('aula_examenes', 'id=eq.' + editando.id, base);
                 else {
@@ -237,7 +364,7 @@
             } catch (e) { errE(e.message); }
         }
         async function borrarExamen() {
-            if (!confirm('¿Eliminar este examen y los intentos de los alumnos? No se puede deshacer.')) return;
+            if (!confirm('¿Eliminar este examen y todos los intentos de los alumnos? No se puede deshacer.')) return;
             try { await AV.borrar('aula_examenes', 'id=eq.' + editando.id); toast('Examen eliminado'); cerrar('modalExamen'); cargar(); } catch (e) { toast(e.message, 'error'); }
         }
 
@@ -254,13 +381,24 @@
             const c = document.getElementById('resCuerpo');
             try {
                 await AV.rpc('aula_resultados', { p_examen: resEx.id });
-                intentos = await AV.listar('aula_intentos', 'select=*&examen_id=eq.' + resEx.id);
+                intentos = await AV.listar('aula_intentos', 'select=*&examen_id=eq.' + resEx.id + '&order=inicio.asc');
                 const ins = await AV.listar('inscripciones', 'select=dni,nombres&ciclo=eq.' + ciclo + '&cursoId=eq.' + resEx.curso_id + '&order=nombres.asc');
-                const porDni = {}; intentos.forEach(i => porDni[i.dni] = i);
-                const filas = ins.map(a => { const i = porDni[a.dni]; return '<tr><td>' + esc(a.nombres) + '</td><td>' + esc(a.dni) + '</td><td>' + (i ? ESTADO[i.estado] : 'No rindió') + '</td><td><b>' + (i && i.estado !== 'en_curso' ? (i.pendiente_manual ? 'Pendiente (parcial ' + Number(i.nota || 0) + ')' : Number(i.nota)) : '—') + '</b></td><td>' + (i && i.estado !== 'en_curso' ? '<button class="btn btn-secondary" onclick="revisar(\'' + i.id + '\')">Revisar</button>' : '') + '</td></tr>'; }).join('');
-                const rindieron = intentos.filter(i => i.estado !== 'en_curso').length;
-                c.innerHTML = '<p style="margin-bottom:12px;color:#55688a;font-size:14px;"><b>' + rindieron + '</b> de ' + ins.length + ' alumnos rindieron. Las notas se envían solas al registro de notas del curso.</p><div class="table-container"><table class="data-table res-tabla"><thead><tr><th>Alumno</th><th>DNI</th><th>Estado</th><th>Nota /20</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>';
+                const porDni = {}; intentos.forEach(i => (porDni[i.dni] = porDni[i.dni] || []).push(i));
+                const filas = ins.map(a => {
+                    const lst = porDni[a.dni] || [], hechos = lst.filter(i => i.estado !== 'en_curso'), ult = lst[lst.length - 1];
+                    const mejor = hechos.filter(i => !i.pendiente_manual).reduce((m, i) => Math.max(m, Number(i.nota)), -1);
+                    const pend = hechos.some(i => i.pendiente_manual);
+                    const notaTxt = hechos.length ? (mejor >= 0 ? mejor : '—') + (pend ? ' (hay respuestas por revisar)' : '') : '—';
+                    const bot = hechos.map((i, k) => '<button class="btn btn-secondary mini" onclick="revisar(\'' + i.id + '\')">Revisar ' + (hechos.length > 1 ? 'intento ' + (k + 1) : '') + '</button>').join(' ');
+                    return '<tr><td>' + esc(a.nombres) + '</td><td>' + esc(a.dni) + '</td><td>' + (ult ? ESTADO[ult.estado] : 'No rindió') + '</td><td>' + lst.length + '</td><td><b>' + notaTxt + '</b></td><td><div class="ax-tabla-in">' + bot + '' + (hechos.length && !soloLectura ? '<button class="btn btn-secondary mini" onclick="darIntento(\'' + a.dni + '\',\'' + esc(a.nombres).replace(/'/g, '') + '\')">Dar otro intento</button>' : '') + '</div></td></tr>';
+                }).join('');
+                const rindieron = Object.values(porDni).filter(l => l.some(i => i.estado !== 'en_curso')).length;
+                c.innerHTML = '<p style="margin-bottom:12px;color:#55688a;font-size:14px;"><b>' + rindieron + '</b> de ' + ins.length + ' alumnos rindieron. La nota que cuenta es la más alta y se envía sola al Registro de Notas.</p><div class="table-container"><table class="data-table res-tabla"><thead><tr><th>Alumno</th><th>DNI</th><th>Último estado</th><th>Intentos</th><th>Mejor nota /20</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>';
             } catch (e) { c.innerHTML = '<p class="ev-vacio">' + esc(e.message) + '</p>'; }
+        }
+        async function darIntento(dni, nombre) {
+            if (!confirm('¿Darle un intento más a ' + nombre + '?')) return;
+            try { await AV.rpc('aula_dar_intento', { p_examen: resEx.id, p_dni: dni }); toast('Listo: ' + nombre + ' tiene un intento más'); recargarRes(); } catch (e) { toast(e.message, 'error'); }
         }
         function revisar(id) {
             const i = intentos.find(x => x.id === id);
@@ -270,10 +408,10 @@
                 if (q.tipo === 'versiculos' && r) tu = esc(r).split('\n§\n').map((v, k) => '<br><b>Versículo ' + (k + 1) + ':</b> ' + v).join('');
                 if (q.tipo === 'alternativa') { tu = r == null ? '<i>sin responder</i>' : esc(q.opciones[Number(r)]); ok = String(r) === String(q.correcta) ? 'Correcta' : 'Incorrecta (era: ' + esc(q.opciones[Number(q.correcta)]) + ')'; }
                 if (q.tipo === 'vf') { tu = r == null ? '<i>sin responder</i>' : (r === 'true' ? 'Verdadero' : 'Falso'); ok = r === q.correcta ? 'Correcta' : 'Incorrecta'; }
-                const ctl = (q.tipo === 'escrita' || q.tipo === 'versiculos') ? '<label class="fl" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:#1b335f">Puntaje (máx. ' + q.puntos + ')</label><input class="form-control" style="max-width:120px" type="number" min="0" max="' + q.puntos + '" step="0.5" data-q="' + q.id + '" value="' + (i.puntajes[q.id] != null ? i.puntajes[q.id] : '') + '">' + (q.referencia ? '<small style="display:block;margin-top:4px;color:#6b7c99">Referencia: ' + esc(q.referencia) + '</small>' : '') : '<small style="color:#6b7c99">' + ok + ' · ' + q.puntos + ' pts</small>';
+                const ctl = (q.tipo === 'escrita' || q.tipo === 'versiculos') ? '<label class="t">Puntaje (máx. ' + q.puntos + ')</label><input class="form-control" style="max-width:120px" type="number" min="0" max="' + q.puntos + '" step="0.5" data-q="' + q.id + '" value="' + (i.puntajes[q.id] != null ? i.puntajes[q.id] : '') + '">' + (q.referencia ? '<small class="h">Referencia: ' + esc(q.referencia) + '</small>' : '') : '<small class="h">' + ok + ' · ' + q.puntos + ' pts</small>';
                 return '<div class="pq"><b>' + (n + 1) + '. ' + esc(q.enunciado) + '</b><p style="margin:6px 0">Respuesta: ' + tu + '</p>' + ctl + '</div>';
             }).join('');
-            document.getElementById('resCuerpo').innerHTML = '<p style="margin-bottom:10px"><b>' + esc(i.nombres) + '</b> · DNI ' + esc(i.dni) + ' · ' + ESTADO[i.estado] + '</p>' + html + '<div class="ev-acciones" style="justify-content:flex-end"><button class="btn btn-secondary" onclick="recargarRes()">Volver</button><button class="btn btn-primary" onclick="guardarCalif(\'' + id + '\')">Guardar calificación</button></div>';
+            document.getElementById('resCuerpo').innerHTML = '<p style="margin-bottom:10px"><b>' + esc(i.nombres) + '</b> · DNI ' + esc(i.dni) + ' · ' + ESTADO[i.estado] + ' · Nota ' + (i.pendiente_manual ? 'pendiente (parcial ' + Number(i.nota || 0) + ')' : Number(i.nota)) + '</p>' + html + '<div class="ax-barra"><button class="btn btn-secondary" onclick="recargarRes()">Volver</button>' + (soloLectura ? '' : '<button class="btn btn-primary" onclick="guardarCalif(\'' + id + '\')">Guardar calificación</button>') + '</div>';
         }
         async function guardarCalif(id) {
             const p = {}; document.querySelectorAll('#resCuerpo input[data-q]').forEach(el => { if (el.value !== '') p[el.dataset.q] = Number(el.value); });

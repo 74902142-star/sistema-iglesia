@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var u = Auth.getUsuario();
         if (u && u.rol === 'voces') {
             ['nav-dashboard', 'nav-registro', 'nav-anfitriones', 'nav-creativos', 'nav-kids',
-             'nav-lideres', 'nav-aula', 'nav-config'].forEach(function (id) {
+             'nav-lideres', 'nav-config'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.style.display = 'none';
             });
