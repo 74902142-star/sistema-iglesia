@@ -376,13 +376,13 @@
 
                     <div class="ng-legend" id="legendBox" style="display:none">
                         <h4>Cómo se calcula la nota</h4>
-                        <p>La nota final tiene cuatro partes: <b>Crecimiento espiritual (40 %)</b>, <b>Examen final (25 %)</b>, <b>Trabajo final (20 %)</b> y <b>Asistencia (15 %)</b>. Todo se califica de 0 a 20 y se aprueba con <b>11</b>.</p>
+                        <p>La nota final tiene cuatro partes: <b>Asistencia (40 %)</b>, <b>Crecimiento espiritual (20 %)</b>, <b>Examen final (20 %)</b> y <b>Trabajo final (20 %)</b>. Todo se califica de 0 a 20 y se aprueba con <b>11</b>.</p>
                         <p style="margin-top:8px"><b>Seminarios.</b> No tienen examen: esa parte no se muestra ni cuenta, y la nota se calcula solo con las demás partes.</p>
                         <ul style="margin:10px 0 0 18px;line-height:1.7">
                             <li><b>Asistencia.</b> Son 9 clases. Cada una vale 20 si asistió, 15 si llegó tarde y 0 si faltó. Tres tardanzas cuentan como una falta.</li>
                             <li><b>Crecimiento espiritual.</b> Cada semana se revisan cuatro cosas: devocionales, servicio, montaña de oración y versículo. La nota de la semana es lo que presentó entre 4, multiplicado por 20. Por ejemplo, si presentó 3 de 4, la semana vale 15. La nota final de esta parte es el promedio de todas las semanas.</li>
-                            <li><b>Faltas.</b> Con 3 faltas la nota final se queda en 11. Con más de 3 faltas el alumno desaprueba, sin importar sus notas.</li>
-                            <li><b>Semana abierta.</b> Solo se puede llenar la semana en curso. Se cierra el domingo a las 11:59 p. m. y lo que quede en blanco cuenta como falta o como 0. El lunes se abre la siguiente. Mientras una semana esté abierta, los espacios en blanco no se cuentan y la nota es solo parcial.</li>
+                            <li><b>Faltas.</b> Con 3 faltas la nota final tiene tope de 11: si su promedio es mayor queda en 11, y si es menor se queda con su promedio. Con 4 faltas la nota final es 10 y con 5 o más es la que le corresponde (nunca más de 10): en ambos casos el alumno desaprueba, sin importar sus notas.</li>
+                            <li><b>Semana abierta.</b> Solo se puede llenar la semana en curso. Se cierra el domingo a las 11:59 p. m. y lo que quede en blanco cuenta como falta o como 0. El lunes se abre la siguiente. Mientras una semana esté abierta, los espacios en blanco no se cuentan y la nota es solo parcial. Al cerrarse la semana 9, el examen o el trabajo final que sigan en blanco cuentan como 0.</li>
                             <li><b>Alumnos.</b> Aparecen solos desde las inscripciones del ciclo. Si falta alguien, usa el botón Actualizar.</li>
                         </ul>
                     </div>
@@ -430,7 +430,7 @@
         const SESIONES = 9;
         const MIN_APROB = 11;
         const VAL_ASIST = { A: 20, T: 15, F: 0 };
-        const PESO = { crec: 0.40, examen: 0.25, trabajo: 0.20, asistencia: 0.15 };
+        const PESO = { crec: 0.20, examen: 0.20, trabajo: 0.20, asistencia: 0.40 };
         const CAMPOS_NUM = ['trabajoFinal', 'examenFinal'];
         // Los seminarios no tienen examen: no se muestra y no cuenta en la nota
         function sinExamen() { return /^sem_/.test(cursoActual || ''); }
@@ -651,8 +651,16 @@
             return Math.min(SESIONES, Math.floor(diff / 7) + 1);
         }
 
+        // El ciclo termina cuando se cierra la semana 9 (domingo 11:59 p. m.). sesionActual() se detiene en 9, por eso se calcula aparte.
+        function cicloCerrado() {
+            const hoy = (typeof hoyPeru === 'function' ? hoyPeru() : new Date().toISOString().slice(0, 10));
+            const h = hoy.split('-').map(Number);
+            const i = inicioDe(cursoActual).split('-').map(Number);
+            const diff = Math.floor((Date.UTC(h[0], h[1] - 1, h[2]) - Date.UTC(i[0], i[1] - 1, i[2])) / 86400000);
+            return diff >= SESIONES * 7;
+        }
         function sesionCerrada(idx) {
-            return (idx + 1) < sesionActual();
+            return (idx + 1) < sesionActual() || ((idx + 1) === SESIONES && cicloCerrado());
         }
         function sesionFutura(idx) { return (idx + 1) > sesionActual(); }
 
@@ -803,8 +811,8 @@
         function actualizarBadgeSemana() {
             const sem = sesionActual();
             const sb = document.getElementById('semanaBadge');
-            sb.textContent = 'Semana ' + sem + ' de ' + SESIONES;
-            sb.title = 'Solo la semana ' + sem + ' está abierta. Se cierra el domingo 11:59 p.m.';
+            sb.textContent = cicloCerrado() ? 'Ciclo terminado' : 'Semana ' + sem + ' de ' + SESIONES;
+            sb.title = cicloCerrado() ? 'Las 9 semanas ya se cerraron. Lo que está en blanco cuenta como 0.' : 'Solo la semana ' + sem + ' está abierta. Se cierra el domingo 11:59 p.m.';
         }
 
         function cacheKeyFor(curso) { return 'notas_cache_' + curso; }
@@ -1220,9 +1228,12 @@
 
             const comps = [];
             if (crec !== null) comps.push([crec, PESO.crec]);
-            const ex = sinExamen() ? null : num(f.examenFinal);
+            const terminado = sesionCerrada(SESIONES - 1);   // semana 9 cerrada: lo que está en blanco cuenta 0
+            let ex = sinExamen() ? null : num(f.examenFinal);
+            if (ex === null && terminado && !sinExamen()) ex = 0;
             if (ex !== null) comps.push([ex, PESO.examen]);
-            const tr = num(f.trabajoFinal);
+            let tr = num(f.trabajoFinal);
+            if (tr === null && terminado) tr = 0;
             if (tr !== null) comps.push([tr, PESO.trabajo]);
             if (asistencia !== null) comps.push([asistencia, PESO.asistencia]);
 
@@ -1235,9 +1246,11 @@
 
             let nota = prom, condicion = '—';
             if (faltas > 3) {
+                // 4 faltas: la nota es 10 sí o sí. 5 o más: la nota que le corresponde (nunca más de 10). No puede aprobar.
+                nota = faltas === 4 ? 10 : (prom === null ? null : Math.min(prom, 10));
                 condicion = 'Desaprobado';
             } else if (prom !== null) {
-                if (faltas === 3) nota = MIN_APROB;
+                if (faltas === 3) nota = Math.min(prom, MIN_APROB);   // 3 faltas: tope de 11 (si su promedio real es menor, se queda con ese)
                 condicion = nota >= MIN_APROB ? 'Aprobado' : 'Desaprobado';
             }
             return {
@@ -1664,10 +1677,10 @@
             if (calc) {
                 rows.push([]);
                 rows.push(['A = Asistió (20) · T = Llegó Tarde (15) · F = Faltó (0) · 3 tardías = 1 falta']);
-                rows.push(['Crec. Esp.: 4 items presentó(1)/no presentó(0); nota semanal = (presentados/4)*20; promedio de sesiones vale 40%']);
-                rows.push([sinExamen() ? 'Pesos: Crecimiento Espiritual 40% · Trabajo Final 20% · Asistencia 15% (sin examen; se calcula sobre estas partes)' : 'Pesos: Crecimiento Espiritual 40% · Examen Final 25% · Trabajo Final 20% · Asistencia 15%']);
+                rows.push(['Crec. Esp.: 4 items presentó(1)/no presentó(0); nota semanal = (presentados/4)*20; promedio de sesiones vale 20%']);
+                rows.push([sinExamen() ? 'Pesos: Asistencia 40% · Crecimiento Espiritual 20% · Trabajo Final 20% (sin examen; se calcula sobre estas partes)' : 'Pesos: Asistencia 40% · Crecimiento Espiritual 20% · Examen Final 20% · Trabajo Final 20% (al cerrar la semana 9, examen o trabajo en blanco cuentan 0)']);
                 rows.push(['1 semana abierta; se cierra domingo 11:59 p.m. (blanco en cerrada = falta/0)']);
-                rows.push(['Con 3 faltas la nota queda en 11.0 · Con más de 3 faltas: Desaprobado · Mínima aprobatoria: 11.0']);
+                rows.push(['Con 3 faltas la nota tiene tope de 11.0 (si su promedio es menor, se queda con ese) · Con 4 faltas la nota es 10.0 · Con 5 o más es la que corresponde (máx. 10.0) · Con más de 3 faltas desaprueba · Mínima aprobatoria: 11.0']);
             }
             const ws = XLSX.utils.aoa_to_sheet(rows);
             ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: head.length - 1 } }];
