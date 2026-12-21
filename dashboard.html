@@ -103,7 +103,7 @@
                             <option value="">Todos los años</option>
                         </select>
                     </div>
-                    <button class="btn btn-primary" onclick="cargarDatos()"><i data-lucide="search"
+                    <button class="btn btn-primary" onclick="cargarDatos(true)"><i data-lucide="search"
                             style="width: 16px; height: 16px;"></i> Filtrar</button>
                     <button class="btn btn-secondary" onclick="window.location.href='ingreso.html'"><i
                             data-lucide="plus" style="width: 16px; height: 16px;"></i> Nuevo registro</button>
@@ -305,11 +305,12 @@
             return `${anio}-W${week.toString().padStart(2, '0')}`;
         }
 
-        async function cargarDatos() {
+        // forzar = true (botón Filtrar): siempre trae los datos nuevos de la base. Al abrir la página se usa la copia local si es de hace menos de 5 minutos.
+        async function cargarDatos(forzar) {
             cargarCacheLocal();
             var ahora = Date.now();
             var lastSync = parseInt(localStorage.getItem('dashboard_lastSync') || '0');
-            if (ahora - lastSync < 300000 && registros.length > 0) {
+            if (forzar !== true && ahora - lastSync < 300000 && registros.length > 0) {
                 procesarDatos();
                 return;
             }
