@@ -376,12 +376,13 @@
 
                     <div class="ng-legend" id="legendBox" style="display:none">
                         <h4>Cómo se calcula la nota</h4>
-                        <p>La nota final tiene cuatro partes: <b>Asistencia (40 %)</b>, <b>Crecimiento espiritual (20 %)</b>, <b>Examen final (20 %)</b> y <b>Trabajo final (20 %)</b>. Todo se califica de 0 a 20 y se aprueba con <b>11</b>.</p>
+                        <p>La nota final tiene cuatro partes: <b>Asistencia (30 %)</b>, <b>Crecimiento espiritual (15 %)</b>, <b>Examen final (30 %)</b> y <b>Trabajo final (25 %)</b>. Todo se califica de 0 a 20 y se aprueba con <b>11</b>.</p>
                         <p style="margin-top:8px"><b>Seminarios.</b> No tienen examen: esa parte no se muestra ni cuenta, y la nota se calcula solo con las demás partes.</p>
                         <ul style="margin:10px 0 0 18px;line-height:1.7">
                             <li><b>Asistencia.</b> Son 9 clases. Cada una vale 20 si asistió, 15 si llegó tarde y 0 si faltó. Tres tardanzas cuentan como una falta.</li>
                             <li><b>Crecimiento espiritual.</b> Cada semana se revisan cuatro cosas: devocionales, servicio, montaña de oración y versículo. La nota de la semana es lo que presentó entre 4, multiplicado por 20. Por ejemplo, si presentó 3 de 4, la semana vale 15. La nota final de esta parte es el promedio de todas las semanas.</li>
-                            <li><b>Faltas.</b> Con 3 faltas la nota final tiene tope de 11: si su promedio es mayor queda en 11, y si es menor se queda con su promedio. Con 4 faltas la nota final es 10 y con 5 o más es la que le corresponde (nunca más de 10): en ambos casos el alumno desaprueba, sin importar sus notas.</li>
+                            <li><b>Faltas.</b> Con 0, 1, 2 o 3 faltas la nota es la que sale de los cuatro pesos. Con 4 faltas la nota final es 10 y con 5 o más es la que le corresponde (nunca más de 10): en ambos casos el alumno desaprueba, sin importar sus notas.</li>
+                            <li><b>Examen obligatorio.</b> Para aprobar hay que cumplir las dos cosas: máximo 3 faltas y haber dado el examen. Quien inició el examen y sacó 0 sí lo dio, pero pierde ese 30 %. Quien no lo dio desaprueba aunque su promedio llegue a 11 y su nota queda en 10 como máximo. El trabajo puede ser 0. Los seminarios no tienen examen: solo exigen máximo 3 faltas.</li>
                             <li><b>Semana abierta.</b> Solo se puede llenar la semana en curso. Se cierra el domingo a las 11:59 p. m. y lo que quede en blanco cuenta como falta o como 0. El lunes se abre la siguiente. Mientras una semana esté abierta, los espacios en blanco no se cuentan y la nota es solo parcial. Al cerrarse la semana 9, el examen o el trabajo final que sigan en blanco cuentan como 0.</li>
                             <li><b>Alumnos.</b> Aparecen solos desde las inscripciones del ciclo. Si falta alguien, usa el botón Actualizar.</li>
                         </ul>
@@ -432,7 +433,7 @@
         const SESIONES = 9;
         const MIN_APROB = 11;
         const VAL_ASIST = { A: 20, T: 15, F: 0 };
-        const PESO = { crec: 0.20, examen: 0.20, trabajo: 0.20, asistencia: 0.40 };
+        const PESO = { crec: 0.15, examen: 0.30, trabajo: 0.25, asistencia: 0.30 };
         const CAMPOS_NUM = ['trabajoFinal', 'examenFinal'];
         // Los seminarios no tienen examen: no se muestra y no cuenta en la nota
         function sinExamen() { return /^sem_/.test(cursoActual || ''); }
@@ -1251,7 +1252,8 @@
             if (crec !== null) comps.push([crec, PESO.crec]);
             const terminado = sesionCerrada(SESIONES - 1);   // semana 9 cerrada: lo que está en blanco cuenta 0
             let ex = sinExamen() ? null : num(f.examenFinal);
-            if (ex === null && terminado && !sinExamen()) ex = 0;
+            const noRindio = !sinExamen() && ex === null && terminado;   // semana 9 cerrada y nunca dio el examen: no puede aprobar
+            if (noRindio) ex = 0;
             if (ex !== null) comps.push([ex, PESO.examen]);
             let tr = num(f.trabajoFinal);
             if (tr === null && terminado) tr = 0;
@@ -1271,12 +1273,13 @@
                 nota = faltas === 4 ? 10 : (prom === null ? null : Math.min(prom, 10));
                 condicion = 'Desaprobado';
             } else if (prom !== null) {
-                if (faltas === 3) nota = Math.min(prom, MIN_APROB);   // 3 faltas: tope de 11 (si su promedio real es menor, se queda con ese)
+                if (noRindio) nota = Math.min(prom, 10);   // sin examen rendido no aprueba: la nota se queda en 10 como máximo
                 condicion = nota >= MIN_APROB ? 'Aprobado' : 'Desaprobado';
             }
+            const motivo = faltas > 3 ? 'Más de 3 faltas' : (noRindio ? 'No dio el examen' : '');
             return {
                 crec: crec, asistencia: asistencia, faltas: faltas,
-                prom: prom, nota: nota, condicion: condicion, parcial: parcial
+                prom: prom, nota: nota, condicion: condicion, parcial: parcial, motivo: motivo
             };
         }
 
@@ -1404,6 +1407,7 @@
             const cond = tr.querySelector('[data-calc="cond"]');
             const parcial = r.parcial && r.condicion !== '—';
             cond.textContent = r.condicion + (parcial ? '*' : '');
+            cond.title = r.condicion === 'Desaprobado' && r.motivo ? r.motivo : '';
             cond.className = 'cond ' + (r.condicion === 'Aprobado' ? 'cond-ok' : r.condicion === 'Desaprobado' ? 'cond-no' : 'cond-ne');
         }
 
@@ -1699,10 +1703,10 @@
             if (calc) {
                 rows.push([]);
                 rows.push(['A = Asistió (20) · T = Llegó Tarde (15) · F = Faltó (0) · 3 tardías = 1 falta']);
-                rows.push(['Crec. Esp.: 4 items presentó(1)/no presentó(0); nota semanal = (presentados/4)*20; promedio de sesiones vale 20%']);
-                rows.push([sinExamen() ? 'Pesos: Asistencia 40% · Crecimiento Espiritual 20% · Trabajo Final 20% (sin examen; se calcula sobre estas partes)' : 'Pesos: Asistencia 40% · Crecimiento Espiritual 20% · Examen Final 20% · Trabajo Final 20% (al cerrar la semana 9, examen o trabajo en blanco cuentan 0)']);
+                rows.push(['Crec. Esp.: 4 items presentó(1)/no presentó(0); nota semanal = (presentados/4)*20; promedio de sesiones vale 15%']);
+                rows.push([sinExamen() ? 'Pesos: Asistencia 30% · Crecimiento Espiritual 15% · Trabajo Final 25% (sin examen; se calcula sobre estas partes)' : 'Pesos: Asistencia 30% · Crecimiento Espiritual 15% · Examen Final 30% · Trabajo Final 25% (al cerrar la semana 9, examen o trabajo en blanco cuentan 0; sin examen no aprueba)']);
                 rows.push(['1 semana abierta; se cierra domingo 11:59 p.m. (blanco en cerrada = falta/0)']);
-                rows.push(['Con 3 faltas la nota tiene tope de 11.0 (si su promedio es menor, se queda con ese) · Con 4 faltas la nota es 10.0 · Con 5 o más es la que corresponde (máx. 10.0) · Con más de 3 faltas desaprueba · Mínima aprobatoria: 11.0']);
+                rows.push(['Con 0 a 3 faltas la nota es la calculada · Sin dar el examen no aprueba (nota máx. 10.0) · Con 4 faltas la nota es 10.0 · Con 5 o más es la que corresponde (máx. 10.0) · Con más de 3 faltas desaprueba · Mínima aprobatoria: 11.0']);
             }
             const ws = XLSX.utils.aoa_to_sheet(rows);
             ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: head.length - 1 } }];
