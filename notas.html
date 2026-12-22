@@ -622,7 +622,13 @@
         // Semanas cerradas que Jhon vuelve a habilitar (tabla notas_habilitadas): curso -> [números de semana]
         let HABILITADAS = {};
         try { HABILITADAS = JSON.parse(localStorage.getItem('notas_habilitadas') || '{}') || {}; } catch (e) { HABILITADAS = {}; }
-        function semanaHabilitada(idx) { return (HABILITADAS[cursoActual] || []).indexOf(idx + 1) !== -1; }
+        // Habilitaciones con hora de vencimiento (columna vence): pasada esa hora vuelven a cerrarse solas
+        let HAB_VENCE = {};
+        function semanaHabilitada(idx) {
+            const v = HAB_VENCE[cursoActual];
+            if (v && Date.now() >= Date.parse(v)) return false;
+            return (HABILITADAS[cursoActual] || []).indexOf(idx + 1) !== -1;
+        }
         function inicioDe(curso) { return CONFIG_INICIOS[curso] || INICIO_POR_CURSO[curso] || INICIO_CICLO; }
 
         async function cargarConfig() {
@@ -635,9 +641,15 @@
             } catch (e) { console.warn('config_notas:', e && e.message || e); }
             try {
                 const hr = await SB.select('notas_habilitadas', {});
-                const h = {};
-                hr.forEach(function (r) { try { const a = JSON.parse(r.semanas || '[]'); if (r.cursoId && a.length) h[r.cursoId] = a; } catch (e) { } });
-                HABILITADAS = h;
+                const h = {}, vc = {};
+                hr.forEach(function (r) {
+                    try {
+                        if (r.vence && Date.now() >= Date.parse(r.vence)) return;   // ya venció
+                        const a = JSON.parse(r.semanas || '[]');
+                        if (r.cursoId && a.length) { h[r.cursoId] = a; if (r.vence) vc[r.cursoId] = r.vence; }
+                    } catch (e) { }
+                });
+                HABILITADAS = h; HAB_VENCE = vc;
                 localStorage.setItem('notas_habilitadas', JSON.stringify(h));
             } catch (e) { console.warn('notas_habilitadas:', e && e.message || e); }
         }
@@ -998,7 +1010,7 @@
             if (!confirm('Para ' + quien + ': ' + que + '.\n\n¿Aplicar?')) return;
             const ahora = new Date().toISOString();
             const filas = ids.map(function (id) {
-                return { id: id, cursoId: id, semanas: JSON.stringify(sem), actualizado: ahora, actualizadoPor: usuarioActual.email || usuarioActual.nombre };
+                return { id: id, cursoId: id, semanas: JSON.stringify(sem), actualizado: ahora, actualizadoPor: usuarioActual.email || usuarioActual.nombre, vence: null };
             });
             try {
                 await SB.request('/rest/v1/notas_habilitadas?on_conflict=id', {
@@ -1006,7 +1018,7 @@
                     headers: { 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(filas)
                 });
-                ids.forEach(function (id) { if (sem.length) HABILITADAS[id] = sem.slice(); else delete HABILITADAS[id]; });
+                ids.forEach(function (id) { delete HAB_VENCE[id]; if (sem.length) HABILITADAS[id] = sem.slice(); else delete HABILITADAS[id]; });
                 localStorage.setItem('notas_habilitadas', JSON.stringify(HABILITADAS));
                 habPintar();
                 if (cursoActual) await cargarCurso();
