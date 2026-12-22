@@ -189,6 +189,7 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="supabase.js?v=3"></script>
     <script src="auth.js?v=17"></script>
@@ -288,6 +289,7 @@
                             <button class="ng-btn ng-btn-soft" id="btnModoEditor" onclick="alternarModoEditor()" style="display:none" title="Cambiar la semana abierta de un curso"><i data-lucide="settings-2" style="width:15px;height:15px;"></i> Modo editor</button>
                             <button class="ng-btn ng-btn-soft" id="btnActualizar" onclick="actualizarLista()" title="Volver a bajar la lista de inscritos y las notas"><i data-lucide="refresh-cw" style="width:15px;height:15px;"></i> Actualizar</button>
                             <button class="ng-btn ng-btn-soft" id="btnAgregar" onclick="alternarManual()"><i data-lucide="user-plus" style="width:15px;height:15px;"></i> Agregar alumno</button>
+                            <button class="ng-btn ng-btn-primary" id="btnExcelTodo" onclick="exportarExcelGeneral()" style="display:none" title="Descarga las notas de todos los cursos del ciclo en un Excel con formato"><i data-lucide="download" style="width:15px;height:15px;"></i> Excel de todos los cursos</button>
                             <button class="ng-btn ng-btn-soft" id="btnExcel" onclick="exportarExcel()"><i data-lucide="file-spreadsheet" style="width:15px;height:15px;"></i> Excel</button>
                             <button class="ng-btn ng-btn-primary" id="btnGuardarTodo" onclick="guardarTodo()"><i data-lucide="save" style="width:15px;height:15px;"></i> Guardar todo</button>
                         </div>
@@ -821,6 +823,7 @@
                 document.getElementById('btnGuardarTodo').style.display = 'none';
             }
             if (esEditorNotas) document.getElementById('btnModoEditor').style.display = '';
+            if (verTodo) document.getElementById('btnExcelTodo').style.display = '';
             await cargarConfig();
             actualizarBadgeSemana();
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1279,7 +1282,8 @@
             const motivo = faltas > 3 ? 'Más de 3 faltas' : (noRindio ? 'No dio el examen' : '');
             return {
                 crec: crec, asistencia: asistencia, faltas: faltas,
-                prom: prom, nota: nota, condicion: condicion, parcial: parcial, motivo: motivo
+                prom: prom, nota: nota, condicion: condicion, parcial: parcial, motivo: motivo,
+                tr: tr, ex: sinExamen() ? null : ex
             };
         }
 
@@ -1655,6 +1659,218 @@
             document.getElementById('manualDni').value = '';
             document.getElementById('manualBox').classList.remove('show');
             toast('Alumno agregado a la hoja de notas');
+        }
+
+
+        // ══════════ Excel general: todos los cursos del ciclo, con formato (ExcelJS) ══════════
+        const XL_COLS = [
+            { k: 'n', t: 'N°', g: 'a', min: 6, tipo: 'c' },
+            { k: 'nombres', t: 'Alumno', g: 'a', min: 24, tipo: 'l', neg: true },
+            { k: 'dni', t: 'DNI', g: 'a', min: 12, tipo: 'c' },
+            { k: 'curso', t: 'Curso', g: 'a', min: 18, tipo: 'l' },
+            { k: 'sede', t: 'Sede', g: 'a', min: 14, tipo: 'l' },
+            { k: 'celular', t: 'Celular', g: 'a', min: 13, tipo: 'c' },
+            { k: 'correo', t: 'Correo', g: 'a', min: 22, tipo: 'l' },
+            { k: 'lider', t: 'Líder', g: 'a', min: 18, tipo: 'l' },
+            { k: 'asistencia', t: 'Asistencia', g: 'n', min: 13, tipo: 'n' },
+            { k: 'crec', t: 'Crecimiento espiritual', g: 'n', min: 14, tipo: 'n' },
+            { k: 'trabajo', t: 'Trabajo final', g: 'n', min: 13, tipo: 'n' },
+            { k: 'examen', t: 'Examen final', g: 'n', min: 13, tipo: 'n' },
+            { k: 'nota', t: 'Promedio final', g: 'n', min: 14, tipo: 'n', neg: true },
+            { k: 'cond', t: 'Condición', g: 'n', min: 14, tipo: 'c', neg: true }
+        ];
+        const XL_FUENTE = 'Aptos';
+        const XL_ORDEN = ['disc1', 'disc1_next', 'disc2', 'disc2_next', 'disc3', 'disc3_next', 'lidere1', 'lidere2', 'lidere3', 'sem_padres', 'sem_sanidad', 'sem_consejeria'];
+
+        async function datosGeneralesDelCiclo() {
+            const notas = await SB.select('notas', { filters: [{ field: 'ciclo', op: '==', value: CICLO }] });
+            const insc = await SB.select('inscripciones', {
+                filters: [{ field: 'ciclo', op: '==', value: CICLO }],
+                columns: ['id', 'nombres', 'dni', 'cursoId', 'celular', 'correo', 'sede', 'lider']
+            });
+            const out = [];
+            const original = cursoActual;
+            try {
+                XL_ORDEN.forEach(function (id) {
+                    const curso = CURSOS.find(function (c) { return c.id === id; });
+                    if (!curso) return;
+                    cursoActual = id;   // calcular() usa el curso actual (semanas, seminario sin examen)
+                    const map = new Map(), extra = {};
+                    insc.filter(function (r) { return r.cursoId === id && (r.nombres || '').trim(); }).forEach(function (r) {
+                        const dni = (r.dni || '').toString().trim();
+                        const key = id + '|' + (dni || ('ref' + r.id));
+                        extra[key] = r;
+                        const base = { key: key, nombres: r.nombres, dni: dni, asistencia: [], crecimiento: [] };
+                        CAMPOS_NUM.forEach(function (k) { base[k] = null; });
+                        map.set(key, base);
+                    });
+                    notas.filter(function (r) { return r.cursoId === id; }).forEach(function (r) {
+                        const dni = (r.dni || '').toString().trim();
+                        const key = r.id || (id + '|' + dni);
+                        const base = map.get(key) || { key: key, nombres: r.nombres || '—', dni: dni, asistencia: [], crecimiento: [] };
+                        base.asistencia = normAsis(r.asistencia);
+                        base.crecimiento = normCrec(r.crecimiento);
+                        CAMPOS_NUM.forEach(function (k) {
+                            const v = r[k];
+                            base[k] = (v === undefined || v === null || v === '') ? null : parseFloat(v);
+                            if (isNaN(base[k])) base[k] = null;
+                        });
+                        map.set(key, base);
+                    });
+                    Array.from(map.values()).sort(function (a, b) { return (a.nombres || '').localeCompare(b.nombres || '', 'es'); }).forEach(function (f) {
+                        const r = calcular(f);
+                        const e = extra[f.key] || (insc.find(function (x) { return x.cursoId === id && (x.dni || '').toString().trim() === f.dni && f.dni; }) || {});
+                        const ap = r.condicion === 'Aprobado', ds = r.condicion === 'Desaprobado';
+                        out.push({
+                            cursoId: id, curso: curso.nombre, nombres: (f.nombres || '—').trim(), dni: f.dni || '',
+                            sede: e.sede || '', celular: e.celular || '', correo: e.correo || '', lider: e.lider || '',
+                            asistencia: r.asistencia, crec: r.crec, trabajo: r.tr, examen: r.ex, nota: r.nota,
+                            cond: ap ? 'Aprobado' : (ds ? 'Desaprobado' : 'En curso'), sinExamen: /^sem_/.test(id)
+                        });
+                    });
+                });
+            } finally { cursoActual = original; }
+            return out;
+        }
+
+        function hojaDeNotas(wb, nombreHoja, filas, titulo, subtitulo) {
+            const ws = wb.addWorksheet(nombreHoja, { views: [{ state: 'frozen', xSplit: 2, ySplit: 4, showGridLines: false }] });
+            const NC = XL_COLS.length;
+            const F = function (o) { return Object.assign({ name: XL_FUENTE, size: 11 }, o || {}); };
+            const relleno = function (hex) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + hex } }; };
+            const borde = { style: 'thin', color: { argb: 'FFC9D6E2' } };
+            const bordes = { top: borde, left: borde, bottom: borde, right: borde };
+
+            // anchos exactos: lo más largo de cada columna (encabezado, datos) más un margen
+            XL_COLS.forEach(function (c, i) {
+                let max = c.t.length + 2;
+                filas.forEach(function (r) {
+                    const v = c.k === 'n' ? String(filas.length) : (r[c.k] === null || r[c.k] === undefined ? '' : String(r[c.k]));
+                    if (v.length > max) max = v.length;
+                });
+                ws.getColumn(i + 1).width = Math.min(46, Math.max(c.min, Math.ceil(max * (c.neg ? 1.18 : 1.08)) + 3));
+            });
+
+            // fila 1: título
+            ws.mergeCells(1, 1, 1, NC);
+            const t = ws.getCell(1, 1);
+            t.value = titulo; t.font = F({ size: 18, bold: true, color: { argb: 'FFFFFFFF' } });
+            t.fill = relleno('12405E'); t.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+            ws.getRow(1).height = 38;
+            // fila 2: subtítulo
+            ws.mergeCells(2, 1, 2, NC);
+            const st = ws.getCell(2, 1);
+            st.value = subtitulo; st.font = F({ size: 10, italic: true, color: { argb: 'FF31506B' } });
+            st.fill = relleno('E4EEF6'); st.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+            ws.getRow(2).height = 25;
+            // fila 3: bandas de grupo
+            const ultDatos = XL_COLS.filter(function (c) { return c.g === 'a'; }).length;
+            ws.mergeCells(3, 1, 3, ultDatos); ws.mergeCells(3, ultDatos + 1, 3, NC);
+            [[1, 'Datos del alumno', '5E86A8'], [ultDatos + 1, 'Notas (de 0 a 20)', '1C6390']].forEach(function (g) {
+                const c = ws.getCell(3, g[0]);
+                c.value = g[1]; c.font = F({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = relleno(g[2]);
+                c.alignment = { vertical: 'middle', horizontal: 'center' };
+            });
+            ws.getRow(3).height = 25;
+            // fila 4: encabezados
+            XL_COLS.forEach(function (c, i) {
+                const h = ws.getCell(4, i + 1);
+                h.value = c.t; h.font = F({ bold: true, color: { argb: 'FFFFFFFF' } }); h.fill = relleno(c.g === 'a' ? '2F6F9F' : '12405E');
+                h.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; h.border = bordes;
+            });
+            ws.getRow(4).height = 25;
+
+            // datos
+            const COL = {};
+            XL_COLS.forEach(function (c, i) { COL[c.k] = i + 1; });
+            filas.forEach(function (r, idx) {
+                const rowN = 5 + idx;
+                const row = ws.getRow(rowN);
+                row.height = 25;
+                const zebra = idx % 2 === 1 ? 'F3F8FC' : 'FFFFFF';
+                XL_COLS.forEach(function (c, i) {
+                    const cell = row.getCell(i + 1);
+                    let v = c.k === 'n' ? idx + 1 : r[c.k];
+                    if (c.tipo === 'n') {
+                        if (v === null || v === undefined) { v = '—'; }
+                        else { v = Math.round(v * 10) / 10; cell.numFmt = '0.0'; }
+                    } else if (v === null || v === undefined) v = '';
+                    cell.value = v;
+                    cell.font = F({ bold: !!c.neg });
+                    cell.fill = relleno(zebra);
+                    cell.border = bordes;
+                    cell.alignment = { vertical: 'middle', horizontal: c.tipo === 'l' ? 'left' : 'center', indent: c.tipo === 'l' ? 1 : 0 };
+                    if (c.tipo === 'n' && typeof v === 'number' && v < 11) cell.font = F({ bold: !!c.neg, color: { argb: 'FFB42318' } });
+                    if (c.tipo === 'n' && v === '—') cell.font = F({ color: { argb: 'FF8A97A6' } });
+                });
+                const cn = row.getCell(COL.nota);
+                cn.fill = relleno(typeof cn.value === 'number' && cn.value >= 11 ? 'E3F4E8' : (typeof cn.value === 'number' ? 'FDE8E6' : 'F3F8FC'));
+                const cc = row.getCell(COL.cond);
+                if (r.cond === 'Aprobado') { cc.fill = relleno('C6EFCE'); cc.font = F({ bold: true, color: { argb: 'FF0B6B2B' } }); }
+                else if (r.cond === 'Desaprobado') { cc.fill = relleno('FFC7CE'); cc.font = F({ bold: true, color: { argb: 'FF9C0006' } }); }
+                else { cc.fill = relleno('EEF1F4'); cc.font = F({ bold: true, color: { argb: 'FF5B6775' } }); }
+            });
+
+            // fila de resumen
+            const fin = 5 + filas.length + 1;
+            const ap = filas.filter(function (r) { return r.cond === 'Aprobado'; }).length;
+            const ds = filas.filter(function (r) { return r.cond === 'Desaprobado'; }).length;
+            ws.mergeCells(fin, 1, fin, NC);
+            const rs = ws.getCell(fin, 1);
+            rs.value = 'Total: ' + filas.length + ' alumnos  ·  Aprobados: ' + ap + '  ·  Desaprobados: ' + ds + '  ·  En curso: ' + (filas.length - ap - ds);
+            rs.font = F({ bold: true, color: { argb: 'FF12405E' } }); rs.fill = relleno('E4EEF6');
+            rs.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+            ws.getRow(fin).height = 25;
+            ws.getRow(fin + 1).height = 25;
+            ws.mergeCells(fin + 1, 1, fin + 1, NC);
+            const nt = ws.getCell(fin + 1, 1);
+            nt.value = 'Pesos: Asistencia 30% · Crecimiento espiritual 15% · Examen 30% · Trabajo 25%. Se aprueba con 11, máximo 3 faltas y examen rendido. Los seminarios no tienen examen. En rojo, las notas menores a 11.';
+            nt.font = F({ size: 9, italic: true, color: { argb: 'FF5B6775' } }); nt.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+            if (filas.length) ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + filas.length, column: NC } };
+            ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:4',
+                margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 } };
+            ws.headerFooter = { oddFooter: '&L' + titulo + '&RPágina &P de &N' };
+            return ws;
+        }
+
+        async function construirExcelGeneral() {
+            const datos = await datosGeneralesDelCiclo();
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Agua Viva Huancayo'; wb.created = new Date();
+            const quien = (usuarioActual && usuarioActual.nombre) || 'Administración';
+            const cuando = hoyPeru() + ' ' + horaPeru();
+            hojaDeNotas(wb, 'Todos los cursos', datos, 'Registro de Notas · Ciclo ' + CICLO + ' · Todos los cursos',
+                'Generado el ' + cuando + ' por ' + quien + ' · ' + datos.length + ' alumnos en ' + XL_ORDEN.length + ' cursos');
+            XL_ORDEN.forEach(function (id) {
+                const curso = CURSOS.find(function (c) { return c.id === id; });
+                const fs = datos.filter(function (r) { return r.cursoId === id; });
+                if (!curso || !fs.length) return;
+                const nombre = curso.nombre.replace(/[\\\/\?\*\[\]:]/g, '').slice(0, 31);
+                hojaDeNotas(wb, nombre, fs, 'Registro de Notas · Ciclo ' + CICLO + ' · ' + curso.nombre, 'Generado el ' + cuando + ' por ' + quien + ' · ' + fs.length + ' alumnos');
+            });
+            return wb;
+        }
+
+        async function exportarExcelGeneral() {
+            if (typeof ExcelJS === 'undefined') { toast('No se pudo cargar el exportador de Excel. Revisa tu conexión y recarga la página.', 'error'); return; }
+            const btn = document.getElementById('btnExcelTodo');
+            const txt = btn.innerHTML;
+            btn.disabled = true; btn.textContent = 'Preparando Excel…';
+            try {
+                const wb = await construirExcelGeneral();
+                const buf = await wb.xlsx.writeBuffer();
+                const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'notas_todos_los_cursos_' + CICLO + '_' + hoyPeru() + '.xlsx';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+                toast('Excel descargado', 'success');
+            } catch (e) {
+                console.error('exportarExcelGeneral:', e);
+                toast('No se pudo crear el Excel: ' + (e && e.message || e), 'error');
+            } finally { btn.disabled = false; btn.innerHTML = txt; if (window.lucide) lucide.createIcons(); }
         }
 
         function exportarExcel() {
