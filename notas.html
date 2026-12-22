@@ -418,7 +418,9 @@
         const EMAIL_EDITOR_NOTAS = 'jhonfernandezcondor@gmail.com'; // único admin que edita notas
         const esEditorNotas = esAdmin && (usuarioActual.email || '').toLowerCase() === EMAIL_EDITOR_NOTAS;
         const verTodo = esAdmin || esVoces || esPastor;                      // ve todos los cursos y los cálculos
-        if (!esAdmin && !esInvitado && !esVoces && !esPastor) { window.location.href = 'index.html'; }
+        // Registro de Notas: solo administradores, coordinadores EDL y pastor. Tutores y maestros (rol invitado) ya no entran.
+        if (esInvitado) { window.location.href = 'guest.html'; }
+        else if (!esAdmin && !esVoces && !esPastor) { window.location.href = 'index.html'; }
 
         document.getElementById('userName').innerText = usuarioActual.nombre || '—';
         document.getElementById('userRole').innerText = esAdmin ? 'Administrador' : (esVoces ? 'Coordinadora EDL' : (esPastor ? 'Pastor' : 'Invitado'));
@@ -602,8 +604,15 @@
             if (campo === 'trabajoFinal' && soloTrabajo() && cursoDelMaestroOk()) return true;
             return puedeEditar() && esEditorNotas;
         }
+        // La coordinadora (voces) solo toca asistencia y crecimiento en las semanas que el administrador habilita (y mientras no venza la hora)
+        function puedeEditarSemana(idx) { return esVoces ? semanaHabilitada(idx) : puedeEditar(); }
+        function vocesEditaSemanas() {
+            if (!esVoces) return false;
+            return (HABILITADAS[cursoActual] || []).some(function (w) { return semanaHabilitada(w - 1); });
+        }
         function puedeEditarCampo(el) {
             if (el && el.classList && el.classList.contains('ng-num')) return puedeEditarNumero(el.dataset.field);
+            if (el && el.classList && el.classList.contains('asist-sel')) return puedeEditarSemana(+el.dataset.idx);
             return puedeEditar();
         }
 
@@ -1337,7 +1346,7 @@
                 const cerrada = sesionCerrada(i);
                 if (!v && cerrada) v = 'F';
                 const bloq = cerrada && !esEditorNotas && !semanaHabilitada(i);   // Jhon edita también las cerradas; las habilitadas se abren para todos
-                const dis = (!edit || bloq) ? ' disabled' : '';
+                const dis = (!puedeEditarSemana(i) || bloq) ? ' disabled' : '';
                 h += '<td class="td-ses' + (bloq ? ' sesion-cerrada' : '') + '" style="text-align:center"><select class="asist-sel' + (v ? ' ' + v.toLowerCase() : '') +
                     '" data-idx="' + i + '"' + dis + '><option value=""' + (v === '' ? ' selected' : '') + '>—</option>' +
                     '<option' + (v === 'A' ? ' selected' : '') + '>A</option>' +
@@ -1352,7 +1361,7 @@
                 if (cerrada) etiqueta = calc ? (n === null ? '0' : (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '')) : (item ? '✓' : '0');
                 else etiqueta = calc ? (n === null ? '·' : (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '')) : (item ? '✓' : '·');
                 const bloq = cerrada && !esEditorNotas && !semanaHabilitada(i);
-                const dis = (!edit || bloq) ? ' disabled' : '';
+                const dis = (!puedeEditarSemana(i) || bloq) ? ' disabled' : '';
                 h += '<td class="td-crec' + (bloq ? ' sesion-cerrada' : '') + '" style="text-align:center"><button type="button" class="ng-crec-btn' +
                     ((item || cerrada) ? ' full' : ' empty') + '" data-crec-idx="' + i + '"' + dis + ' ' +
                     'title="Sesión ' + (i + 1) + (bloq ? ' · cerrada' : ' · presentó 1 / no presentó 0') + '">' + etiqueta + '</button></td>';
@@ -1430,7 +1439,7 @@
             const f = filaDeEvento(e);
             if (!f) return;
             const idx = +btn.dataset.crecIdx;
-            if ((sesionCerrada(idx) && !esEditorNotas && !semanaHabilitada(idx)) || !puedeEditar()) return;
+            if ((sesionCerrada(idx) && !esEditorNotas && !semanaHabilitada(idx)) || !puedeEditarSemana(idx)) return;
             abrirCrecModal(f, idx);
         });
 
@@ -1479,7 +1488,7 @@
         }
 
         function abrirCrecModal(f, idx) {
-            if (!puedeEditar()) { toast('No puedes editar este curso', 'warning'); return; }
+            if (!puedeEditarSemana(idx)) { toast('No puedes editar este curso', 'warning'); return; }
             crecEdit = { key: f.key, idx: idx };
             const item = (f.crecimiento || [])[idx] || {};
             document.getElementById('crecDev').checked = item.d === 1;
@@ -1583,7 +1592,8 @@
                     // Voces solo toca el trabajo final: se actualiza ese campo y nada mas (no pisa asistencia ni examen)
                     const hecho = await SB.request('/rest/v1/notas?id=eq.' + encodeURIComponent(r.id), {
                         method: 'PATCH', headers: { 'Prefer': 'return=representation' },
-                        body: JSON.stringify({ trabajoFinal: r.trabajoFinal, actualizado: r.actualizado, registradoPor: r.registradoPor })
+                        body: JSON.stringify(Object.assign({ trabajoFinal: r.trabajoFinal, actualizado: r.actualizado, registradoPor: r.registradoPor },
+                            vocesEditaSemanas() ? { asistencia: r.asistencia, crecimiento: r.crecimiento } : {}))
                     });
                     if (hecho && hecho.length) { syncOk = true; actualizarSync(); return; }
                     // la fila aun no existe en la nube: se crea completa (no hay nada que pisar)
