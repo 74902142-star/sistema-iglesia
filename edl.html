@@ -968,6 +968,8 @@
                         const ok = confirm(' Ya existe una inscripción de ' + existente.nombres + ' (DNI: ' + docNum + ') en el curso ' + curso.nombre + '.\n\n¿Deseas inscribirte de todas formas?');
                         if (!ok) { throw new Error('Inscripción cancelada'); }
                     }
+                    const otraLinea = verificarCadena(docNum, cursoId);
+                    if (otraLinea && !confirm(avisoCadena(otraLinea, curso, true))) { throw new Error('Inscripción cancelada'); }
 
                     var gResult = null;
                     try { gResult = await firestoreAdd('inscripciones', data); } catch(e) { gResult = { name: 'local_' + Date.now() }; }
@@ -1150,6 +1152,22 @@
         function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
         function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
 
+        // Cursos de la línea principal: se llevan en orden y de uno en uno (los seminarios sí se pueden llevar junto a uno de estos)
+        var CADENA_CURSOS = ['disc1', 'disc1_next', 'disc2', 'disc2_next', 'disc3', 'disc3_next', 'lidere1', 'lidere2', 'lidere3'];
+        // Si la persona ya está inscrita en OTRO curso de la línea principal en este ciclo, devuelve esa inscripción
+        function verificarCadena(dni, cursoId) {
+            if (!dni || CADENA_CURSOS.indexOf(cursoId) === -1) return null;
+            return inscripciones.find(function (i) {
+                return String(i.dni || '').trim() === String(dni).trim() && i.cursoId !== cursoId &&
+                    CADENA_CURSOS.indexOf(i.cursoId) !== -1 && (i.ciclo || CICLO_ANTERIOR) === CICLO_ACTUAL;
+            }) || null;
+        }
+        function avisoCadena(otra, curso, esAlumno) {
+            return ' ' + (esAlumno ? 'Ya estás' : otra.nombres + ' ya está') + ' inscrito/a en ' + (otra.cursoNombre || otra.cursoId) + ' este ciclo.\n\n' +
+                'Los cursos Discipulado 1, 2 y 3 y Lidere 1, 2 y 3 se llevan de uno en uno y en orden; solo se puede llevar un seminario junto con uno de ellos.\n\n' +
+                '¿Deseas inscribir' + (esAlumno ? 'te' : 'lo') + ' también en ' + curso.nombre + ' de todas formas?';
+        }
+
         async function verificarDuplicado(dni, cursoId) {
             // Solo avisa si ya está en el MISMO curso de ESTE ciclo
             var found = inscripciones.find(function(i) {
@@ -1220,6 +1238,8 @@
                         const ok = confirm(' Ya existe una inscripción de ' + existente.nombres + ' (DNI: ' + docNum + ') en el curso ' + curso.nombre + '.\n\n¿Deseas inscribirlo de todas formas?');
                         if (!ok) { btn.disabled = false; btn.innerHTML = 'Guardar'; return; }
                     }
+                    const otraLinea = verificarCadena(docNum, cursoId);
+                    if (otraLinea && !confirm(avisoCadena(otraLinea, curso, false))) { btn.disabled = false; btn.innerHTML = 'Guardar'; return; }
                 }
 
                 if (editandoId) {
